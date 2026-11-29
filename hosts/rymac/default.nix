@@ -118,7 +118,7 @@ in
         "android-platform-tools"
         "anylist"
         "copilot-cli"
-        # "discord" -- self-updating
+        "discord"
         "gpg-suite-pinentry"
         "halloy"
         "mitmproxy"
