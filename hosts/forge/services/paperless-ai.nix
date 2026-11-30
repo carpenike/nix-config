@@ -65,6 +65,9 @@ let
     "Tax Form"
     "Permit"
     "Explanation of Benefits"
+    "Paystub"
+    "Proposal / Estimate"
+    "Inspection Report"
   ];
   customFields = [
     { value = "finance:tax-year"; data_type = "integer"; }
@@ -323,6 +326,7 @@ in
             "finance:loan"
             "finance:investment"
             "property:permit"
+            "property:improvement"
             "workflow:needs-review"
             "workflow:ai-processed"
             "workflow:reprocess"
@@ -354,7 +358,8 @@ in
           - finance:loan: Loan agreements, mortgage documents, payment schedules, and lending notices.
           - finance:investment: Trade confirmations, portfolio reports, and investment or retirement-plan documents that are not periodic statements.
           - property:permit: Government-issued building, septic, environmental health, occupancy, or similar property permits, approvals, and completion certificates.
-          - workflow:needs-review: The document does not confidently fit a finance category above.
+          - property:improvement: Home repair, renovation, and energy-efficiency work on the household's own property: contractor proposals, quotes, estimates, signed work agreements, and home inspection or energy audit reports.
+          - workflow:needs-review: The document does not confidently fit a finance or property category above.
           - workflow:ai-processed: Reserved for Paperless-AI; never select it yourself.
           - workflow:reprocess: Reserved for requesting another AI pass; never select it yourself.
 
@@ -382,6 +387,10 @@ in
           - Use the exact document type Receipt for merchant or vendor receipts, paid-in-full orders, and proof of completed payment.
           - Use the exact document type Tax Form for W-2, W-3, 1098, 1099, 3921, 3922, and similar tax-reporting forms.
           - Use the exact document type Permit for property permits, permit applications, approvals, inspections, and completion certificates.
+          - Use the exact document type Paystub for every payroll statement, payslip, or earnings statement. Never use Tax Form for a paystub, even when it shows year-to-date withholding.
+          - Use the exact document type Proposal / Estimate for contractor or vendor proposals, quotes, estimates, and signed home-service agreements.
+          - Use the exact document type Inspection Report for private home inspection, energy audit, and similar property assessment reports; government permit inspections stay Permit.
+          - Performance Work Statement and Request for Information are for government contracting documents only; never use them for household contractor or home-service paperwork.
           - Set document_type to an exact allowed document type. If none fits, set document_type to null, populate workflow:suggested-document-type, and include workflow:needs-review.
           - If no existing tag fits, return only workflow:needs-review and populate workflow:suggested-tags.
           - If classification confidence is low, return only workflow:needs-review; suggestions are optional.
