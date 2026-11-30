@@ -12,7 +12,7 @@
 #
 # Access: Caddy terminates TLS on this host's own name and proxies to the S3
 # API on 127.0.0.1:3900. Path-style addressing only (no root_domain), which
-# restic, barman-cloud and rclone all support. Region: "garage".
+# restic, barman-cloud and rclone all support. Region: "us-east-1".
 #
 # Data: dataset backup/garage (mountpoint /mnt/backup/garage), metadata and
 # blocks both on the pool so one ZFS dataset holds everything Garage needs.
@@ -94,7 +94,9 @@ in
       rpc_public_addr = "127.0.0.1:3901";
       rpc_secret_file = "${root}/rpc_secret";
       s3_api = {
-        s3_region = "garage";
+        # us-east-1 so clients that sign with the AWS default region work
+        # without extra settings.
+        s3_region = "us-east-1";
         api_bind_addr = "127.0.0.1:3900";
       };
       # Metrics only, on loopback. No admin token: the admin API's write
