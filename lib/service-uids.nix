@@ -751,6 +751,13 @@
     extraGroups = [ ];
   };
 
+  garage = {
+    uid = 653;
+    gid = 653;
+    description = "Garage S3 object store (nas-1 backup target)";
+    extraGroups = [ ];
+  };
+
   worldmonitor = {
     uid = 940;
     gid = 940;
