@@ -889,7 +889,9 @@
                   bazarr = "podman-bazarr";
                   bichon = "podman-bichon";
                   cooklang = "cooklang";
-                  esphome = "podman-esphome";
+                  # esphome leaves with the move to the k8s cluster; its
+                  # dataset is kept (services/esphome.nix) and still asserted
+                  # through standardServicePaths below.
                   # home-assistant left on 2026-11-25 for the k8s cluster; its
                   # dataset is kept and still asserted below (homeAssistant).
                   "music-assistant" = "music-assistant";
@@ -1104,6 +1106,7 @@
               assert !(builtins.hasAttr "zigbee2mqtt" failClosedUnits);
               assert !(builtins.hasAttr "zwave-js-ui" failClosedUnits);
               assert !(builtins.hasAttr "home-assistant" failClosedUnits);
+              assert !(builtins.hasAttr "esphome" failClosedUnits);
               assert builtins.all
                 (path:
                   manifest.datasets.${path}.classification == "ephemeral"
