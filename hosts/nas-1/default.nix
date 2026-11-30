@@ -7,6 +7,7 @@
 # - Receives ZFS replication from nas-0 (TrueNAS primary NAS)
 # - Exports NFS shares for Restic and PostgreSQL backups
 # - Minimal services: NFS, ZFS, Tailscale, SSH
+# - Garage S3 endpoint for the Kubernetes cluster's backups
 #
 # Architecture: Follows three-tier pattern (core → infrastructure → services)
 # but with minimal services layer since this is a backup appliance.
@@ -44,6 +45,7 @@
 
     # Services
     ./services/attic.nix # Nix binary cache
+    ./services/garage.nix # S3 backup target for the Kubernetes cluster
 
     # Secrets
     ./secrets.nix

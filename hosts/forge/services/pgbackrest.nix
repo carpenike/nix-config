@@ -320,8 +320,12 @@ in
   #   * Point-in-Time Recovery (PITR) capable
   #   * Primary recovery source (fastest)
   #
-  # - Repo2 (Cloudflare R2): Offsite DR + daily WAL archiving
-  #   * 7-day retention (reduced from 30 to control storage growth)
+  # - Repo2 (Cloudflare R2): Offsite DR + continuous WAL archiving
+  #   * Weekly full (Sunday 03:00) + daily incremental, 2 fulls kept
+  #   * WAL kept back to the 7th-newest backup (about 7 days of PITR);
+  #     older backups stay restorable to their end point
+  #   * Was a daily full with 7 kept; nas-1 (repo1) is the primary copy, so
+  #     the offsite copy only needs to survive losing the house (2026-11-30)
   #   * Point-in-Time Recovery (PITR) capable
   #   * Geographic redundancy
   #   * Cost-effective (R2 has zero egress fees)
@@ -356,8 +360,9 @@ in
       repo2-s3-endpoint=${config.my.r2.endpoint}
       repo2-s3-region=auto
       repo2-s3-uri-style=path
-      repo2-retention-full=7
-    repo2-retention-archive=7
+      repo2-retention-full=2
+      repo2-retention-archive-type=incr
+      repo2-retention-archive=7
       # Credentials are allowlisted through envsubst at runtime.
       repo2-s3-key=$AWS_ACCESS_KEY_ID
       repo2-s3-key-secret=$AWS_SECRET_ACCESS_KEY
@@ -1051,8 +1056,8 @@ in
 
     # Differential backup
     # Differential backups removed - simplified to daily full + hourly incremental (NFS)
-    # R2 gets daily full + daily incremental to control storage costs
-    # Retention: 7 daily fulls + incrementals for both repos
+    # R2 gets a weekly full + daily incremental to control storage costs
+    # Retention: repo1 7 daily fulls; repo2 2 weekly fulls
   };
 
   # pgBackRest backup timers
@@ -1068,10 +1073,10 @@ in
     };
 
     pgbackrest-full-r2-backup = {
-      description = "pgBackRest repo2 full backup timer";
+      description = "pgBackRest repo2 weekly full backup timer";
       wantedBy = [ "timers.target" ];
       timerConfig = {
-        OnCalendar = "03:00";
+        OnCalendar = "Sun 03:00";
         Persistent = true;
         RandomizedDelaySec = "15m";
       };
@@ -1177,7 +1182,7 @@ in
     };
 
     # Differential backup timer removed - using simplified schedule
-    # Daily full (2 AM) + Hourly NFS incremental + Daily R2 incremental (2 PM)
+    # NFS: daily full (2 AM) + hourly incremental. R2: weekly full (Sun 3 AM) + daily incremental (2 PM)
   };
 
 
@@ -1508,16 +1513,17 @@ in
       };
     };
 
-    # Full backup stale per required repository (>27 hours)
+    # Full backup stale per required repository: repo1 (daily) >27 hours,
+    # repo2 (weekly, R2) >8 days
     "pgbackrest-full-backup-stale" = {
       type = "promql";
       alertname = "PgBackRestFullBackupStale";
-      expr = "time() - pgbackrest_backup_last_good_completion_seconds{type=\"full\"} > 97200";
+      expr = ''(time() - pgbackrest_backup_last_good_completion_seconds{type="full",repo_key="1"} > 97200) or (time() - pgbackrest_backup_last_good_completion_seconds{type="full",repo_key="2"} > 691200)'';
       for = "1h";
       severity = "high";
       labels = { service = "pgbackrest"; category = "backup"; };
       annotations = {
-        summary = "pgBackRest full backup stale on repo {{ $labels.repo_key }} (>27h) on {{ $labels.instance }}";
+        summary = "pgBackRest full backup stale on repo {{ $labels.repo_key }} (repo1 >27h, repo2 >8d) on {{ $labels.instance }}";
         description = "A required backup repository has no recent full backup. Check repo1 (NFS) or repo2 (R2) connectivity and the corresponding backup unit.";
       };
     };
