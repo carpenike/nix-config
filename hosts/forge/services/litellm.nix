@@ -1,5 +1,33 @@
 # hosts/forge/services/litellm.nix
 #
+# MOVED TO THE K8S CLUSTER (carpenike/k8s-gitops ADR 0006,
+# docs/apps/litellm.md, "Cutover"). Merge this only after that cutover:
+# Forge's container stopped behind a drop-in, its `litellm` database restored
+# into the cluster's postgres17, and the router's static llm.<domain> record
+# deleted so the cluster publishes the name. The container, the Caddy vhost
+# (and with it llm from allCaddyDnsRecords), the sops secrets, the alert, the
+# Gatus check and the homepage tile go with the service. The settings below
+# stay as the record of what Forge ran and for rollback.
+#
+# Kept for the rollback week:
+#   - the `litellm` database in Forge's PostgreSQL. The provisioner never
+#     drops a database or role, and pgBackRest keeps backing it up.
+#   - tank/services/litellm with /var/lib/litellm/secrets/salt-key, still
+#     snapshotted, replicated and backed up under the same names (the block
+#     at the end, gated on the service being off), as services/grocy.nix
+#     does. Only the `automated-restore` tier is dropped: it is the preseed
+#     unit, which has no service left to precede.
+#
+# Rollback: delete the cluster's llm hostname record first (k8s-gitops
+# docs/apps/litellm.md, "Rollback"), then set enable back to true and put
+# Forge's llm record back on the router. Forge's database is as it was when
+# its container stopped; keys made and spend recorded on the cluster since
+# are not in it.
+#
+# Delete the retention block after the rollback week.
+#
+# --- What Forge ran ---------------------------------------------------------
+#
 # LiteLLM on forge — the one endpoint every AI client on the LAN should be
 # pointed at. Reusable module: modules/nixos/services/litellm/default.nix
 # (read its header first). Rebuilt 2026-09-04 onto the service factory
@@ -40,12 +68,15 @@
 # authenticates every API call with its own virtual keys; the Admin UI logs in
 # through PocketID). Never in the Cloudflare tunnel.
 
-{ config, lib, ... }:
+{ config, lib, mylib, ... }:
 
 let
   forgeDefaults = import ../lib/defaults.nix { inherit config lib; };
   serviceName = "litellm";
   serviceEnabled = config.modules.services.${serviceName}.enable or false;
+  dataDir = "/var/lib/${serviceName}";
+  dataset = "tank/services/${serviceName}";
+  serviceIds = mylib.serviceUids.${serviceName};
   serviceDomain = "llm.${config.networking.domain}";
   listenPort = 4100; # 4000 is TeslaMate
 
@@ -75,8 +106,8 @@ in
       modules.services.litellm = {
         # Re-enabled 2026-09-04 (was off since 2026-06-01 as an unused
         # gateway) to front copilot-api for Claude Code and the household
-        # agents. Memory is capped at 2G below.
-        enable = true;
+        # agents. Off again since the k8s cutover (header).
+        enable = false;
 
         # Source-qualified Forge pin; Renovate updates the reusable module fallback.
         # Promoted by hand (#1267).
@@ -265,6 +296,67 @@ in
         url = "http://127.0.0.1:${toString listenPort}/health/liveliness";
         interval = "300s";
         conditions = [ "[STATUS] == 200" ];
+      };
+    })
+
+    # Retention while LiteLLM runs in the cluster: the same dataset,
+    # sanoid/syncoid and Restic job (`service-litellm`, the name backup
+    # discovery gave it) as when it ran here, so the backup-guard counts do
+    # not move. The factory created the user and group with the pinned ids;
+    # they are declared here because the dataset is owned by them.
+    (lib.mkIf (!serviceEnabled) {
+      users.users.${serviceName} = {
+        uid = serviceIds.uid;
+        group = serviceName;
+        isSystemUser = true;
+        description = "LiteLLM user (moved to k8s; data owner)";
+        home = "/var/empty";
+      };
+      users.groups.${serviceName}.gid = serviceIds.gid;
+
+      modules.storage.datasets.services.${serviceName} = {
+        mountpoint = dataDir;
+        recordsize = "128K";
+        compression = "zstd";
+        properties = { "com.sun:auto-snapshot" = "true"; };
+        owner = serviceName;
+        group = serviceName;
+        mode = "0750";
+        protection = {
+          class = "standard";
+          objectives = {
+            onsiteRpoSeconds = 86400;
+            offsiteRpoSeconds = null;
+            rtoSeconds = 28800;
+          };
+          requiredTiers = [
+            "local-snapshot"
+            "replication"
+            "nas-backup"
+          ];
+          consistency = "crash-consistent";
+          validator = null;
+          allowEmptyBootstrap = true;
+          notes = ''
+            Moved to the k8s cluster. This dataset holds the salt key the
+            cluster's LITELLM_SALT_KEY must equal, and is the rollback copy as
+            of the cutover; delete it in a follow-up after a week.
+          '';
+        };
+      };
+
+      modules.backup.sanoid.datasets.${dataset} =
+        forgeDefaults.mkSanoidDataset serviceName;
+
+      modules.services.backup.restic.jobs."service-${serviceName}" = {
+        enable = true;
+        inherit (forgeDefaults.backup) repository;
+        paths = [ dataDir ];
+        tags = [ serviceName ];
+        excludePatterns = config.modules.services.backup.serviceDiscovery.globalExcludes;
+        frequency = "daily";
+        useSnapshots = true;
+        zfsDataset = dataset;
       };
     })
   ];
