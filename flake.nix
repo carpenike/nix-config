@@ -894,7 +894,8 @@
                   # through standardServicePaths below.
                   # home-assistant left on 2026-11-25 for the k8s cluster; its
                   # dataset is kept and still asserted below (homeAssistant).
-                  "music-assistant" = "music-assistant";
+                  # music-assistant left for the k8s cluster (k8s-gitops ADR 0019);
+                  # its dataset is kept and still asserted below (musicAssistant).
                   netvisor = "podman-netvisor-server";
                   omada = "podman-omada";
                   pocketid = "pocket-id";
@@ -1041,7 +1042,10 @@
               # not impossible.
               assert lading.policy.allowEmptyBootstrap;
               assert !(builtins.hasAttr "lading" failClosedUnits);
-              assert musicAssistant.coverage.automatedRestore;
+              # Retained for the rollback week with every tier but the preseed
+              # (automated-restore), which has no unit left to precede.
+              assert !musicAssistant.coverage.automatedRestore;
+              assert musicAssistant.missingRequiredTiers == [ ];
               # Not in standardServicePaths: that list forbids allowEmptyBootstrap,
               # and the vault is empty until the interactive ob sync-setup.
               # No offsite restic tier; Obsidian Sync is the remote replica.
@@ -1107,6 +1111,7 @@
               assert !(builtins.hasAttr "zwave-js-ui" failClosedUnits);
               assert !(builtins.hasAttr "home-assistant" failClosedUnits);
               assert !(builtins.hasAttr "esphome" failClosedUnits);
+              assert !(builtins.hasAttr "music-assistant" failClosedUnits);
               assert builtins.all
                 (path:
                   manifest.datasets.${path}.classification == "ephemeral"
