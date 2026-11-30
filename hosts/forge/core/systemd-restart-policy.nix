@@ -116,7 +116,7 @@ let
     ];
     "10" = [
       "podman-it-tools"
-      "podman-teslamate"
+      # podman-teslamate left this list with the Forge service (moved to the cluster).
     ];
     "30" = [
       "podman-tdarr"
