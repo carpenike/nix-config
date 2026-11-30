@@ -136,15 +136,18 @@ in
 
       node=$(g node id -q | cut -d@ -f1)
       if ! g layout show 2>/dev/null | grep -q "''${node:0:16}"; then
-        g layout assign -z nas-1 -c ${capacity} "$node"
+        g layout assign -z nas-1 -c ${capacity} "$node" >/dev/null
         version=$(g layout show | awk '/apply --version/ {print $NF}' | tail -1)
         g layout apply --version "$version"
       fi
 
       ${lib.concatStringsSep "\n" (lib.mapAttrsToList (bucket: key: ''
-        g bucket info ${bucket} >/dev/null 2>&1 || g bucket create ${bucket}
-        g key info ${key} >/dev/null 2>&1 || g key create ${key}
-        g bucket allow --read --write ${bucket} --key ${key}
+        # Output goes to /dev/null: `key create` prints the secret key, and
+        # this unit's stdout is the journal.
+        g bucket info ${bucket} >/dev/null 2>&1 || g bucket create ${bucket} >/dev/null
+        g key info ${key} >/dev/null 2>&1 || g key create ${key} >/dev/null
+        g bucket allow --read --write ${bucket} --key ${key} >/dev/null
+        echo "bucket ${bucket}: key ${key} has read/write"
       '') buckets)}
     '';
   };
