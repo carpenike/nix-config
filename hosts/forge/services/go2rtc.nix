@@ -140,6 +140,18 @@ in
         group = "go2rtc";
         mode = "0750";
       };
+
+      # The Restic job backup discovery gave the enabled module
+      # (`backup = forgeDefaults.backup`), under the same name, so the
+      # backup-guard timer count does not move during the rollback window.
+      modules.services.backup.restic.jobs.service-go2rtc = {
+        enable = true;
+        inherit (forgeDefaults.backup) repository;
+        paths = [ "/var/lib/go2rtc" ];
+        tags = [ "go2rtc" ];
+        excludePatterns = config.modules.services.backup.serviceDiscovery.globalExcludes;
+        frequency = "daily";
+      };
     })
   ];
 }
