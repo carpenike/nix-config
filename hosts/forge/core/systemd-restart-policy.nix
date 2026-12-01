@@ -104,7 +104,7 @@ let
   # exactly the state this whole module exists to remove.
   containersByRestartSec = {
     "0" = [
-      "podman-bgutil-pot"
+      # podman-bgutil-pot left this list with Music Assistant (moved to the cluster).
       "podman-dispatcharr"
       "podman-dispatcharr-celery"
       "podman-netvisor-daemon"
@@ -116,7 +116,7 @@ let
     ];
     "10" = [
       "podman-it-tools"
-      "podman-teslamate"
+      # podman-teslamate left this list with the Forge service (moved to the cluster).
     ];
     "30" = [
       "podman-tdarr"

@@ -5,6 +5,30 @@
 # a wide range of players (Chromecast, Sonos, DLNA/UPnP, AirPlay, Snapcast, …).
 # Upstream: https://music-assistant.io
 #
+# MOVED TO THE K8S CLUSTER (carpenike/k8s-gitops ADR 0019,
+# docs/apps/music-assistant.md). Merge this only at that cutover: Forge's
+# unit stopped and blocked, /var/lib/music-assistant copied into the cluster
+# volume with matching checksums, the cluster pod running on VLAN 30 at
+# 10.30.0.33, and Home Assistant's music_assistant entry pointed there.
+# The service, the PO-token container, the 8095/8097 firewall openings, the
+# Caddy vhost, the alerts and the Gatus check are off. The settings below
+# stay as the record of what Forge ran and for rollback.
+#
+# The dataset is kept as the rollback copy, still snapshotted, replicated and
+# backed up under the same names (the block at the end, gated on the service
+# being off), as services/grocy.nix does. Only the `automated-restore` tier is
+# dropped: it is the preseed unit, and there is no service for it to precede.
+# Delete that block after the rollback week.
+#
+# Rollback: scale the cluster's music-assistant to 0 first, then set
+# services.music-assistant.enable back to true, put "podman-bgutil-pot" back
+# in core/systemd-restart-policy.nix and "music-assistant" back in
+# failClosedUnits in flake.nix, and set Home Assistant's entry back to
+# http://10.20.0.30:8095. After days in the cluster, copy the volume's /data
+# back onto the dataset first, or Forge loses what changed since.
+#
+# --- What Forge ran ---------------------------------------------------------
+#
 # Why NATIVE (services.music-assistant) instead of a container:
 #   Per .github/instructions/nixos-instructions.md the rule is "native when the
 #   service is in nixpkgs". Music Assistant IS in nixpkgs (the upstream module
@@ -183,7 +207,7 @@ in
   config = lib.mkMerge [
     {
       services.music-assistant = {
-        enable = true;
+        enable = false;
 
         # Stable nixpkgs is frozen at MA 2.6.3, whose Spotify provider crashes
         # when a valid token-refresh response omits refresh_token. Use the
@@ -216,7 +240,9 @@ in
           "sonos"
         ];
       };
+    }
 
+    (lib.mkIf serviceEnabled {
       # Open the LAN-facing audio stream port so players can fetch the rendered
       # stream. The pinned nixpkgs module opens no ports itself. The web UI port
       # (8095) is opened below to the cluster sleds only; humans go through
@@ -306,9 +332,7 @@ in
           "--cpus=1.0"
         ];
       };
-    }
 
-    (lib.mkIf serviceEnabled {
       systemd.services.music-assistant = {
         requires = lib.mkAfter [ "preseed-music-assistant.service" ];
         after = lib.mkAfter [ "preseed-music-assistant.service" ];
@@ -432,5 +456,66 @@ in
         group = "root";
       }
     ))
+
+    # Retention while Music Assistant runs in the cluster: the same dataset,
+    # sanoid/syncoid and Restic job (`music-assistant`) as when it ran here,
+    # so the backup-guard counts do not move. The upstream module used
+    # DynamicUser, so there is no user to keep; the mountpoint stays
+    # root:root 0700, as for replog in retired-to-cluster.nix.
+    (lib.mkIf (!serviceEnabled) {
+      modules.storage.datasets.services.${serviceName} = {
+        mountpoint = dataDir;
+        recordsize = "16K"; # SQLite page-aligned writes
+        compression = "zstd";
+        properties = {
+          atime = "off";
+          "com.sun:auto-snapshot" = "true";
+        };
+        owner = "root";
+        group = "root";
+        mode = "0700";
+        rootOwnedReason = "Upstream module used systemd DynamicUser; the mountpoint stays root:root 0700 after the service leaves Forge.";
+        protection = {
+          class = "standard";
+          objectives = {
+            onsiteRpoSeconds = 86400;
+            offsiteRpoSeconds = null;
+            rtoSeconds = 28800;
+          };
+          # `automated-restore` dropped: it is the preseed unit, and there is
+          # no service left for it to precede.
+          requiredTiers = [
+            "local-snapshot"
+            "replication"
+            "nas-backup"
+          ];
+          consistency = "crash-consistent";
+          validator = "music-assistant-state";
+          allowEmptyBootstrap = false;
+          notes = ''
+            Moved to the k8s cluster (k8s-gitops ADR 0019). This dataset is
+            the rollback copy as of the cutover; delete it in a follow-up
+            after a week.
+          '';
+        };
+      };
+
+      modules.backup.sanoid.datasets.${dataset} = forgeDefaults.mkSanoidDataset serviceName;
+
+      modules.services.backup.restic.jobs.${serviceName} = {
+        enable = true;
+        repository = forgeDefaults.backup.repository;
+        paths = [ dataDir ];
+        tags = [
+          serviceName
+          "music"
+          "home-automation"
+          "forge"
+        ];
+        frequency = "daily";
+        useSnapshots = true;
+        zfsDataset = dataset;
+      };
+    })
   ];
 }
