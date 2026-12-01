@@ -21,19 +21,11 @@ let
         }));
     }];
   }).config;
-  # TeslaMate runs on the k8s cluster; Forge keeps the module for a rollback,
-  # so the probe is checked on Forge with the service switched back on.
-  rollbackTeslamate = (forge.extendModules {
-    modules = [{
-      modules.services.teslamate.enable = lib.mkForce true;
-    }];
-  }).config.virtualisation.oci-containers.containers.teslamate;
   checks = {
     teslamate-probe-uses-an-installed-interpreter =
-      !(containers ? teslamate)
-      && builtins.elem "--health-cmd=bash -c 'exec 3<>/dev/tcp/127.0.0.1/4000'"
-        rollbackTeslamate.extraOptions
-      && !lib.any (lib.hasInfix "--health-cmd=nc ") rollbackTeslamate.extraOptions;
+      builtins.elem "--health-cmd=bash -c 'exec 3<>/dev/tcp/127.0.0.1/4000'"
+        containers.teslamate.extraOptions
+      && !lib.any (lib.hasInfix "--health-cmd=nc ") containers.teslamate.extraOptions;
     beszel-keeps-schema-migration =
       c.systemd.services.beszel-hub.serviceConfig.ExecStartPre
       == [ "${beszel.package}/bin/beszel-hub migrate up" ];
