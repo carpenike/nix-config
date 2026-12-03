@@ -724,11 +724,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1792767426,
-        "narHash": "sha256-GZPF6c+ye+d6MoFfVRYaD72vbO/sNYOK8K56Y2z5FRc=",
+        "lastModified": 1796307230,
+        "narHash": "sha256-oNlEk34MQYoby8VisHlaomlUcOXpIpZHji8fjlFXR0s=",
         "owner": "carpenike",
         "repo": "whiskey-whiskey-whiskey",
-        "rev": "03e0d3b531777df247170435a1967c1a1042a473",
+        "rev": "5259611a6897840edcff186b733865b9d6ca09bd",
         "type": "github"
       },
       "original": {
