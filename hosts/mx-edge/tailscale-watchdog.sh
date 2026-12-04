@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Restarts tailscaled when it has lost the tailnet path to the cluster's
 # mail listener. Run by tailscale-watchdog.timer (tailscale-watchdog.nix).
 #
