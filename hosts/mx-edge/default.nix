@@ -18,6 +18,7 @@
     ./monitoring.nix
     ./stalwart.nix
     ./tailscale.nix
+    ./tailscale-watchdog.nix
   ];
 
   config = {

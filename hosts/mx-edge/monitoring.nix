@@ -15,9 +15,17 @@
     listenAddress = "0.0.0.0";
     openFirewall = false;
     # Unit states for the alerts on nixos-upgrade.service and
-    # podman-stalwart.service.
-    enabledCollectors = [ "systemd" ];
+    # podman-stalwart.service; textfile for tailscale-watchdog.nix.
+    enabledCollectors = [ "systemd" "textfile" ];
+    extraFlags = [
+      "--collector.textfile.directory=/var/lib/node_exporter/textfile_collector"
+    ];
   };
+
+  # Written by root-run units, read by node-exporter.
+  systemd.tmpfiles.rules = [
+    "d /var/lib/node_exporter/textfile_collector 0755 root root -"
+  ];
 
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 9100 ];
 }
