@@ -71,7 +71,9 @@ if ! systemctl is-active --quiet tailscaled.service; then
   finish
 fi
 
-if timeout 5 bash -c "exec 3<>/dev/tcp/${target_ip}/${target_port}" 2>/dev/null; then
+# "$BASH", not "bash": the unit's PATH has no bash on it, and the probe would
+# fail every run. stderr stays visible so a broken probe shows in the journal.
+if timeout 5 "${BASH}" -c "exec 3<>/dev/tcp/${target_ip}/${target_port}"; then
   probe_ok=1
   failures=0
   finish
