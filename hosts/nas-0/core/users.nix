@@ -13,10 +13,12 @@
 
   users.users.ryan = {
     isNormalUser = true;
+    uid = 1000; # Matches file ownership on tank (TrueNAS uid 1000)
     description = "Ryan";
     extraGroups = [
       "wheel" # sudo/doas access
       "users"
+      "ryan"
     ];
 
     # SSH keys are managed globally via home-manager or modules
@@ -24,6 +26,25 @@
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJwzVnOyiwuGBMgaTp8dLnfvuN3VCdBvOXDN0B5UZLAE ryan@holthome.net"
     ];
   };
+
+  # Same number as the TrueNAS "ryan" group so gid-1000 files still resolve.
+  users.groups.ryan.gid = 1000;
+
+  # =============================================================================
+  # Stefanie (TrueNAS local user, uid 1001)
+  # =============================================================================
+
+  # Pinned so files she owns on tank keep a real owner. No SSH key and not in
+  # SMB valid users yet; add her there if she uses the shares.
+  users.users.stefanie = {
+    isNormalUser = true;
+    uid = 1001;
+    group = "stefanie";
+    description = "Stefanie";
+    extraGroups = [ "users" ];
+  };
+
+  users.groups.stefanie.gid = 1001;
 
   # =============================================================================
   # ZFS Replication User (for syncoid to nas-1)

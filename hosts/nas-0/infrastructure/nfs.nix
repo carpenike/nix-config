@@ -8,8 +8,8 @@
 #
 # DNS: nas-0.holthome.net, nas.holthome.net (alias used by forge)
 #
-# Current exports (migrated from TrueNAS):
-# - /mnt/tank/share: Main media storage (mapall=ryan:wheel)
+# Exports carried over from TrueNAS CORE:
+# - /mnt/tank/share: Main media storage (TrueNAS: mapall=ryan:wheel)
 # - /mnt/tank/home: User home directories
 # - /mnt/tank/share/pictures: Photo storage (subset of share)
 #
@@ -45,7 +45,10 @@
       #   no_subtree_check: Better performance, safe for non-exported parent
       #   no_root_squash: Allow root access (needed for some services)
       #   all_squash: Squash all users to anonuid/anongid
-      #   anonuid/anongid: Map to ryan (1000) for consistent permissions
+      #   anonuid/anongid: Map to ryan (1000) and users (100).
+      #   Existing files are 1000:0 (TrueNAS wheel is gid 0, which is root
+      #   on Linux), mode 775. Writes work because ryan owns them; new files
+      #   get gid 100. Optional after cutover: chgrp -R users /mnt/tank/share
       /mnt/tank/share 10.20.0.0/16(rw,sync,no_subtree_check,all_squash,anonuid=1000,anongid=100)
 
       # User home directories
@@ -56,6 +59,23 @@
       # Used by photo management services
       /mnt/tank/share/pictures 10.20.0.0/16(rw,sync,no_subtree_check,all_squash,anonuid=1000,anongid=100)
     '';
+  };
+
+  # =============================================================================
+  # Protocol versions (pinned on purpose)
+  # =============================================================================
+
+  # Declare the versions so they are explicit and cannot drift. Clients:
+  # Forge, cluster nodes (v4.2), rydock. v3 stays on for anything that
+  # still mounts it. (The 2026-12-07 outage was a hung host from bad RAM,
+  # not a protocol change.)
+  services.nfs.settings.nfsd = {
+    udp = false;
+    vers3 = true;
+    vers4 = true;
+    "vers4.0" = true;
+    "vers4.1" = true;
+    "vers4.2" = true;
   };
 
   # =============================================================================
