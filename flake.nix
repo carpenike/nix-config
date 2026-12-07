@@ -1355,14 +1355,14 @@
               system = "x86_64-linux";
               hostname = "forge";
             };
-            # NAS-0 - Primary bulk storage NAS (117TB) - not yet deployed
+            # NAS-0 - Primary bulk storage NAS (117TB) - not yet deployed; still TrueNAS CORE
             nas-0 = mkNixosSystem {
               system = "x86_64-linux";
               hostname = "nas-0";
               # Storage services use native NixOS modules in the host config;
               # no custom service category is required.
             };
-            # NAS-1 - Secondary NAS / Backup target - not yet deployed
+            # NAS-1 - Secondary NAS / Backup target (deployed)
             nas-1 = mkNixosSystem {
               system = "x86_64-linux";
               hostname = "nas-1";

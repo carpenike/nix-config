@@ -65,6 +65,8 @@ nas-0/
 
 ### Replication
 
+Note: `tank/share/pictures` sits inside `share` and is not replicated yet.
+
 | Source | Destination | Interval |
 |--------|-------------|----------|
 | `tank/home` | `nas-1:backup/nas-0/zfs-recv/home` | Daily |
@@ -104,13 +106,51 @@ nas-0/
 
 **DNS**: `nas-0.holthome.net`, `nas.holthome.net` (alias)
 
-## Migration Notes
+## Migration Status
 
-This host was migrated from TrueNAS. The `tank` pool was preserved and imported; only the boot disk was reformatted for NixOS.
+**Not deployed yet.** As of 2026-12-07 nas-0 still runs TrueNAS CORE 13.0-U4
+(FreeBSD, OpenZFS 2.1.9). This directory is the target config.
 
-### TrueNAS Artifacts to Clean
+### Facts from the TrueNAS inventory (2026-12-07)
 
-- `tank/.system` dataset (TrueNAS system data)
+- Board: Supermicro X11SSH-CTF, 4x 16GB DDR4 ECC UDIMM. DIMMB2 throws
+  uncorrectable ECC errors; replace it before anything else.
+- `tank` was DEGRADED: 5 permanent errors, checksum errors on both disks of
+  mirror-5 and mirror-7 (likely the bad DIMM). After the RAM swap:
+  `zpool clear tank`, full scrub, then `zpool status -v tank`.
+- No encrypted datasets. Share datasets are `acltype=nfsv4`; Linux honors
+  only the mode bits (775, owner ryan 1000, group 0).
+- NFS clients: forge (10.20.0.30), cluster nodes (10.20.10.x), rydock.
+
+### Retire, do not migrate
+
+- bhyve VM `1_fh` (Peplink FusionHub, `tank/vm`): no longer used.
+- iocage jail `nas-0` (netdata only; node_exporter replaces it).
+- MinIO (`tank/minio`): not running, buckets last written 2021–22.
+- ctld iSCSI and `tank/k8s` (democratic-csi leftovers).
+- TrueNAS `auto-*` snapshots (sanoid won't prune them; one manual cleanup).
+- `tank/.system`.
+
+### Still unknown (needs root on TrueNAS)
+
+- Targets of cloud sync tasks 1–3 (nightly 00:00). Record them and decide
+  on a restic/rclone replacement before cutover.
+- SMB share ACLs/users beyond ryan and stefanie.
+
+### Cutover
+
+1. Replace DIMMB2; clean scrub.
+2. Save the TrueNAS config from the web UI; record cloud sync tasks.
+3. Stop NFS clients: forge `/mnt/data` users, cluster PVs (HA media,
+   Scrypted NVR, Paperless), rydock.
+4. `zpool export tank` on TrueNAS.
+5. Install NixOS. Prefer a new boot SSD so rollback is a boot-order change;
+   if reusing the TS64 SSD, rollback means reinstalling CORE and
+   importing the saved config.
+6. Import tank, verify `cat /proc/fs/nfsd/versions` shows +4.2, mount v4.2
+   from forge and one cluster node, restart clients.
+7. Re-enable the nas-0 alerts in `hosts/forge/infrastructure/nas-monitoring.nix`.
+8. Do not `zpool upgrade` for a few weeks.
 
 ## Maintenance
 

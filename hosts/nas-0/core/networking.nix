@@ -26,14 +26,12 @@
       allowedTCPPorts = [
         111 # rpcbind
         2049 # nfsd
-        20048 # mountd
         139 # NetBIOS
         445 # SMB
       ];
       allowedUDPPorts = [
         111 # rpcbind
         2049 # nfsd
-        20048 # mountd
       ];
 
       # Tailscale interface is trusted

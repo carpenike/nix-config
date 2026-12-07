@@ -17,20 +17,14 @@
 # Tank Pool (14 mirror vdevs - DO NOT INCLUDE IN DISKO):
 #   These are managed by ZFS and imported via boot.zfs.extraPools
 #
-#   mirror-0:  WDC WD120EMFZ + Hitachi HUS72403
-#   mirror-1:  WDC WD120EMAZ + (pair)
-#   mirror-2:  (pair)
-#   mirror-3:  (pair)
-#   mirror-4:  (pair)
-#   mirror-5:  (pair)
-#   mirror-6:  ST16000NM001G × 2
-#   mirror-7:  ST18000NM000J × 2
-#   mirror-8:  (pair)
-#   mirror-9:  (pair)
-#   mirror-10: (pair)
-#   mirror-11: (pair)
-#   mirror-12: ST20000NM007D × 2
-#   mirror-13: ST20000NM007D × 2
+#   The earlier per-mirror list here was wrong. Confirmed 2026-12-07:
+#   mirror-5:  WD100EMAZ × 2 (10TB)
+#   mirror-7:  ST20000NM007D × 2 (20TB)
+#   mirror-12: WD120EM* × 2 (12TB)
+#   Full gptid → device → model → serial mapping: TrueNAS inventory
+#   (2026-12-07). Refresh with `zpool status -P tank` + `lsblk -o +SERIAL`
+#   after the first NixOS boot.
+#   Not in tank: one 2TB and three 3TB disks (spares or remove).
 #
 # =============================================================================
 

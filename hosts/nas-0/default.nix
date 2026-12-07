@@ -53,7 +53,10 @@ in
   # CRITICAL: hostId is required for ZFS pool imports
   # Derived from TrueNAS hostuuid: 00000000-0000-0000-0000-ac1f6b1a8e40
   # Using last 8 hex chars of the MAC-based UUID
-  networking.hostId = "6b1a8e40";
+  # TrueNAS CORE kern.hostid 24777027 = 0x017a1143 (read 2026-12-07).
+  # Matching it lets tank import without -f. Confirm with
+  # `zdb -C tank | grep hostid` as root before cutover.
+  networking.hostId = "017a1143";
 
   # =============================================================================
   # System Configuration
