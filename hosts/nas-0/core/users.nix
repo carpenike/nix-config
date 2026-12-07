@@ -18,6 +18,7 @@
     extraGroups = [
       "wheel" # sudo/doas access
       "users"
+      "ryan"
     ];
 
     # SSH keys are managed globally via home-manager or modules
@@ -25,6 +26,9 @@
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJwzVnOyiwuGBMgaTp8dLnfvuN3VCdBvOXDN0B5UZLAE ryan@holthome.net"
     ];
   };
+
+  # Same number as the TrueNAS "ryan" group so gid-1000 files still resolve.
+  users.groups.ryan.gid = 1000;
 
   # =============================================================================
   # Stefanie (TrueNAS local user, uid 1001)
@@ -35,9 +39,12 @@
   users.users.stefanie = {
     isNormalUser = true;
     uid = 1001;
+    group = "stefanie";
     description = "Stefanie";
     extraGroups = [ "users" ];
   };
+
+  users.groups.stefanie.gid = 1001;
 
   # =============================================================================
   # ZFS Replication User (for syncoid to nas-1)
