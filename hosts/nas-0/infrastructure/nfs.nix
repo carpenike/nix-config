@@ -65,10 +65,10 @@
   # Protocol versions (pinned on purpose)
   # =============================================================================
 
-  # On 2026-12-07 TrueNAS stopped offering NFSv4 while v3 kept serving, and
-  # every v4.2 client hung (Forge /mnt/data, cluster PVs). Declare the
-  # versions so they cannot drift. Clients: Forge, cluster nodes (4.2),
-  # rydock. v3 stays on for anything that still mounts it.
+  # Declare the versions so they are explicit and cannot drift. Clients:
+  # Forge, cluster nodes (v4.2), rydock. v3 stays on for anything that
+  # still mounts it. (The 2026-12-07 outage was a hung host from bad RAM,
+  # not a protocol change.)
   services.nfs.settings.nfsd = {
     udp = false;
     vers3 = true;
