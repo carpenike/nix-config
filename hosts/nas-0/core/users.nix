@@ -2,7 +2,13 @@
 #
 # User configuration for nas-0
 #
-# Minimal users: root, ryan (admin), zfs-replication (for syncoid to nas-1)
+# Minimal users: root, ryan (admin), stefanie (SMB), zfs-replication (for
+# syncoid to nas-1).
+#
+# UIDs/GIDs are pinned to the values TrueNAS used, because every file on
+# tank is stored by number: ryan 1000:1000, stefanie 1001:1001. Most of
+# tank/share is uid 1000 with gid 0 (TrueNAS "wheel", which is "root" on
+# Linux) - see infrastructure/nfs.nix for how new files are grouped.
 
 { config, ... }:
 
@@ -13,10 +19,12 @@
 
   users.users.ryan = {
     isNormalUser = true;
+    uid = 1000;
     description = "Ryan";
     extraGroups = [
       "wheel" # sudo/doas access
       "users"
+      "ryan"
     ];
 
     # SSH keys are managed globally via home-manager or modules
@@ -24,6 +32,25 @@
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJwzVnOyiwuGBMgaTp8dLnfvuN3VCdBvOXDN0B5UZLAE ryan@holthome.net"
     ];
   };
+
+  # Same name/number as the TrueNAS "ryan" group so existing gid-1000 files
+  # still show as ryan.
+  users.groups.ryan.gid = 1000;
+
+  # =============================================================================
+  # Stefanie (SMB access; no SSH keys or password, so no login)
+  # =============================================================================
+
+  users.users.stefanie = {
+    isNormalUser = true;
+    uid = 1001;
+    group = "stefanie";
+    extraGroups = [ "users" ];
+    description = "Stefanie";
+    # SMB password is set after install with `smbpasswd -a stefanie`.
+  };
+
+  users.groups.stefanie.gid = 1001;
 
   # =============================================================================
   # ZFS Replication User (for syncoid to nas-1)

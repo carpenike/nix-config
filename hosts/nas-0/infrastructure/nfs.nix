@@ -46,6 +46,15 @@
       #   no_root_squash: Allow root access (needed for some services)
       #   all_squash: Squash all users to anonuid/anongid
       #   anonuid/anongid: Map to ryan (1000) for consistent permissions
+      #
+      # Group note: TrueNAS exported this with -mapall=ryan:wheel, so existing
+      # files are uid 1000 / gid 0. On Linux gid 0 is "root", so we squash
+      # new writes to gid 100 ("users") instead. Old files keep gid 0; that
+      # is harmless because ryan owns them (mode 775). Optional one-off to
+      # make them uniform after cutover:
+      #   find /mnt/tank/share -gid 0 -exec chgrp -h users {} +
+      #
+      # FreeBSD nfsd allowed NFSv2-v4; Linux nfsd here serves v3 and v4.x.
       /mnt/tank/share 10.20.0.0/16(rw,sync,no_subtree_check,all_squash,anonuid=1000,anongid=100)
 
       # User home directories

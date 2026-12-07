@@ -51,9 +51,13 @@ in
   networking.hostName = "nas-0";
 
   # CRITICAL: hostId is required for ZFS pool imports
-  # Derived from TrueNAS hostuuid: 00000000-0000-0000-0000-ac1f6b1a8e40
-  # Using last 8 hex chars of the MAC-based UUID
-  networking.hostId = "6b1a8e40";
+  # Matches the hostid TrueNAS CORE wrote into tank's labels: FreeBSD
+  # kern.hostid = 24777027 = 0x017a1a83 (read 2026-12-07). Using the same
+  # value lets tank import at boot without `zpool import -f`.
+  # Verify before cutover, as root on TrueNAS: `zdb -C tank | grep hostid`
+  # (should print 24777027). If it differs, use that value in hex here, or
+  # do a one-time `zpool import -f tank` after the first NixOS boot.
+  networking.hostId = "017a1a83";
 
   # =============================================================================
   # System Configuration

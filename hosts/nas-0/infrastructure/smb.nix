@@ -11,6 +11,7 @@
 # - pictures: Photo storage
 #
 # Access: Username/password authentication via smbpasswd
+# (after install: `smbpasswd -a ryan` and `smbpasswd -a stefanie`)
 # Protocol: SMB2 minimum (no SMBv1 for security)
 
 { pkgs, ... }:
@@ -85,7 +86,7 @@
         browseable = "yes";
         "read only" = "no";
         "guest ok" = "no";
-        "valid users" = "ryan";
+        "valid users" = "ryan stefanie";
         "create mask" = "0644";
         "directory mask" = "0755";
         "force user" = "ryan";
@@ -111,7 +112,7 @@
         browseable = "yes";
         "read only" = "no";
         "guest ok" = "no";
-        "valid users" = "ryan";
+        "valid users" = "ryan stefanie";
         "create mask" = "0644";
         "directory mask" = "0755";
         "force user" = "ryan";

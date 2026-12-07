@@ -9,7 +9,7 @@
 # The tank pool contains the primary data:
 # - tank/share: Media files (86.6TB) - exported via NFS to forge
 # - tank/home: User home directories (1.99TB)
-# - tank/minio: Object storage (556GB)
+# - tank/minio: Old MinIO data (556GB) - service retired, not migrated
 # - tank/.system: TrueNAS system data (will be cleaned up post-migration)
 #
 # Replication Strategy:
@@ -105,10 +105,9 @@
         recursive = false;
       };
 
-      "tank/minio" = {
-        useTemplate = [ "production" ];
-        recursive = false;
-      };
+      # tank/minio is not snapshotted: MinIO was already stopped on TrueNAS
+      # (buckets last written 2021-22) and is not carried over. Keep the
+      # dataset until you decide to delete it.
     };
   };
 
