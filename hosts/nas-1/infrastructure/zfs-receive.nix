@@ -64,8 +64,11 @@
         backup/forge/services || true
 
       # Grant receive permissions for nas-0 backups
+      # - readonly: TrueNAS replication tasks (readonly=SET) mark the received
+      #   copy read-only after each run; without it they fail with
+      #   "cannot set readonly property ... permission denied".
       ${config.boot.zfs.package}/bin/zfs allow zfs-replication \
-        atime,bookmark,canmount,compression,create,destroy,hold,logbias,mount,mountpoint,primarycache,quota,receive,recordsize,rollback,send,snapdir,userprop \
+        atime,bookmark,canmount,compression,create,destroy,hold,logbias,mount,mountpoint,primarycache,quota,readonly,receive,recordsize,rollback,send,snapdir,userprop \
         backup/nas-0/zfs-recv || true
 
       echo "ZFS receive permissions applied for zfs-replication user"
