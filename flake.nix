@@ -632,13 +632,11 @@
                 lib = inputs.nixpkgs.lib;
                 forge = inputs.self.nixosConfigurations.forge.config;
                 affectedJobs = [
-                  "music-assistant"
                   "service-actual"
                   "service-apprise"
                   "service-bichon"
                   "service-cooklang"
                   "service-cooklangFederation"
-                  "service-esphome"
                   # Since 2026-11-08 a retained-data job for the rollback week
                   # (hosts/forge/services/retired-to-cluster.nix), same name.
                   "service-grafana-oncall"
@@ -865,7 +863,6 @@
                 actual = manifest.datasets."tank/services/actual";
                 homeAssistant = manifest.datasets."tank/services/home-assistant";
                 lading = manifest.datasets."tank/services/lading";
-                musicAssistant = manifest.datasets."tank/services/music-assistant";
                 legacyDirectPreseed = forge.systemd.services.preseed-mealie;
                 legacyFactoryMain = forge.systemd.services.podman-qbittorrent;
                 legacyFactoryPreseed = forge.systemd.services.preseed-qbittorrent;
@@ -889,13 +886,12 @@
                   bazarr = "podman-bazarr";
                   bichon = "podman-bichon";
                   cooklang = "cooklang";
-                  # esphome leaves with the move to the k8s cluster; its
-                  # dataset is kept (services/esphome.nix) and still asserted
-                  # through standardServicePaths below.
+                  # esphome left for the k8s cluster on 2026-12-01; its
+                  # Forge dataset was retired on 2026-12-08.
                   # home-assistant left on 2026-11-25 for the k8s cluster; its
                   # dataset is kept and still asserted below (homeAssistant).
-                  # music-assistant left for the k8s cluster (k8s-gitops ADR 0019);
-                  # its dataset is kept and still asserted below (musicAssistant).
+                  # music-assistant left for the k8s cluster (k8s-gitops ADR 0019)
+                  # on 2026-12-01; its Forge dataset was retired on 2026-12-08.
                   netvisor = "podman-netvisor-server";
                   omada = "podman-omada";
                   pocketid = "pocket-id";
@@ -936,13 +932,11 @@
                   "tank/services/recyclarr"
                   "tank/services/searxng"
                   "tank/services/tdarr-cache"
-                  "tank/services/teslamate"
                   "tank/services/tracearr"
                   "tank/services/valhalla"
                   "tank/temp"
                   "tank/services"
                   "tank/services/worldmonitor"
-                  "tank/services/go2rtc"
                   "rpool/temp"
                 ];
                 criticalServicePaths = [
@@ -958,9 +952,7 @@
                   "tank/services/autobrr"
                   "tank/services/bazarr"
                   "tank/services/cooklang"
-                  "tank/services/esphome"
                   "tank/services/grafana-oncall"
-                  "tank/services/music-assistant"
                   "tank/services/netvisor"
                   "tank/services/prowlarr"
                   "tank/services/qui"
@@ -973,11 +965,15 @@
               assert manifest.schemaVersion == 1;
               assert manifest.summary.total >= 60;
               assert manifest.summary.classified
-                == 50 + builtins.length agentHostStateNames
+                == 46 + builtins.length agentHostStateNames
                 + builtins.length obsidianVaultStates;
               assert manifest.summary.byClass == {
                 critical = 10;
-                ephemeral = 21;
+                # ephemeral 21 -> 19 and standard 17 -> 15 on 2026-12-08: the
+                # retained Forge datasets of teslamate and go2rtc (ephemeral)
+                # and esphome and music-assistant (standard) were retired a
+                # week after their move to the k8s cluster.
+                ephemeral = 19;
                 # 15 since 2026-08-17: lading gained a declared dataset. It
                 # had been running on the impermanence-rolled-back root with
                 # no dataset and no persistence entry, so its state was wiped
@@ -993,7 +989,7 @@
                 # 2026-11-08: unchanged by the move to the k8s cluster; lading
                 # and grafana-oncall (standard) and signal-api (critical) keep
                 # their declared, protected datasets for the rollback week.
-                standard = 17 + builtins.length agentHostStateNames + builtins.length obsidianVaultStates;
+                standard = 15 + builtins.length agentHostStateNames + builtins.length obsidianVaultStates;
                 system = 2;
               };
               assert builtins.all
@@ -1042,10 +1038,6 @@
               # not impossible.
               assert lading.policy.allowEmptyBootstrap;
               assert !(builtins.hasAttr "lading" failClosedUnits);
-              # Retained for the rollback week with every tier but the preseed
-              # (automated-restore), which has no unit left to precede.
-              assert !musicAssistant.coverage.automatedRestore;
-              assert musicAssistant.missingRequiredTiers == [ ];
               # Not in standardServicePaths: that list forbids allowEmptyBootstrap,
               # and the vault is empty until the interactive ob sync-setup.
               # No offsite restic tier; Obsidian Sync is the remote replica.
@@ -1252,8 +1244,13 @@
                 # restic-backup-service-emqx.timer and
                 # syncoid-tank-services-emqx.timer. The on-disk dataset stays
                 # as the rollback copy, not snapshotted while the module is off.
+                # 2026-12-08, 131 -> 123 timers, 58 -> 54 snapshot datasets and
+                # 61 -> 57 restic jobs: the retained Forge datasets of
+                # teslamate, go2rtc, esphome and music-assistant were retired
+                # a week after their move to the k8s cluster. Each loses its
+                # restic-backup timer and its syncoid timer.
               assert builtins.length expectedTimers
-                == 131 + builtins.length agentHostTimers
+                == 123 + builtins.length agentHostTimers
                 + builtins.length obsidianVaultTimers;
               assert builtins.all (name: builtins.elem name expectedTimers) agentHostTimers;
               assert builtins.all (name: builtins.elem name expectedTimers) obsidianVaultTimers;
@@ -1264,14 +1261,14 @@
               assert forge.systemd.timers.nixos-deploy-backup-guard-metrics.wantedBy == [ "timers.target" ];
               assert builtins.all (name: builtins.hasAttr name forge.modules.alerting.rules) requiredAlerts;
               assert builtins.length (builtins.attrNames snapshotDatasets)
-                == 58 + builtins.length agentHostStates
+                == 54 + builtins.length agentHostStates
                 + builtins.length obsidianVaultStates;
               assert builtins.all
                 (name: builtins.hasAttr "tank/services/${name}" snapshotDatasets)
                 (agentHostStates ++ obsidianVaultStates);
               assert !(builtins.hasAttr "tank/services" snapshotDatasets);
               assert builtins.length (builtins.attrNames enabledResticJobs)
-                == 61 + 2 * builtins.length agentHostStates
+                == 57 + 2 * builtins.length agentHostStates
                 + builtins.length obsidianVaultStates;
               assert builtins.all
                 (name: enabledResticJobs."service-${name}".useSnapshots

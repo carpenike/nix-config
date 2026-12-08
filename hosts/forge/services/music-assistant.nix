@@ -14,11 +14,9 @@
 # Caddy vhost, the alerts and the Gatus check are off. The settings below
 # stay as the record of what Forge ran and for rollback.
 #
-# The dataset is kept as the rollback copy, still snapshotted, replicated and
-# backed up under the same names (the block at the end, gated on the service
-# being off), as services/grocy.nix does. Only the `automated-restore` tier is
-# dropped: it is the preseed unit, and there is no service for it to precede.
-# Delete that block after the rollback week.
+# Retired 2026-12-08 after the rollback week: the retention block (dataset,
+# sanoid/syncoid, Restic job, user) is gone. ZFS keeps the undeclared
+# dataset until it is destroyed by hand.
 #
 # Rollback: scale the cluster's music-assistant to 0 first, then set
 # services.music-assistant.enable back to true, put "podman-bgutil-pot" back
@@ -456,66 +454,5 @@ in
         group = "root";
       }
     ))
-
-    # Retention while Music Assistant runs in the cluster: the same dataset,
-    # sanoid/syncoid and Restic job (`music-assistant`) as when it ran here,
-    # so the backup-guard counts do not move. The upstream module used
-    # DynamicUser, so there is no user to keep; the mountpoint stays
-    # root:root 0700, as for replog in retired-to-cluster.nix.
-    (lib.mkIf (!serviceEnabled) {
-      modules.storage.datasets.services.${serviceName} = {
-        mountpoint = dataDir;
-        recordsize = "16K"; # SQLite page-aligned writes
-        compression = "zstd";
-        properties = {
-          atime = "off";
-          "com.sun:auto-snapshot" = "true";
-        };
-        owner = "root";
-        group = "root";
-        mode = "0700";
-        rootOwnedReason = "Upstream module used systemd DynamicUser; the mountpoint stays root:root 0700 after the service leaves Forge.";
-        protection = {
-          class = "standard";
-          objectives = {
-            onsiteRpoSeconds = 86400;
-            offsiteRpoSeconds = null;
-            rtoSeconds = 28800;
-          };
-          # `automated-restore` dropped: it is the preseed unit, and there is
-          # no service left for it to precede.
-          requiredTiers = [
-            "local-snapshot"
-            "replication"
-            "nas-backup"
-          ];
-          consistency = "crash-consistent";
-          validator = "music-assistant-state";
-          allowEmptyBootstrap = false;
-          notes = ''
-            Moved to the k8s cluster (k8s-gitops ADR 0019). This dataset is
-            the rollback copy as of the cutover; delete it in a follow-up
-            after a week.
-          '';
-        };
-      };
-
-      modules.backup.sanoid.datasets.${dataset} = forgeDefaults.mkSanoidDataset serviceName;
-
-      modules.services.backup.restic.jobs.${serviceName} = {
-        enable = true;
-        repository = forgeDefaults.backup.repository;
-        paths = [ dataDir ];
-        tags = [
-          serviceName
-          "music"
-          "home-automation"
-          "forge"
-        ];
-        frequency = "daily";
-        useSnapshots = true;
-        zfsDataset = dataset;
-      };
-    })
   ];
 }

@@ -21,11 +21,9 @@
 # is off here (k8s-gitops kubernetes/apps/home-automation/esphome/app/
 # service-forge.yaml admits only 10.20.0.30).
 #
-# The dataset is kept as the rollback copy, still snapshotted, replicated and
-# backed up under the same names (the block at the end, gated on the service
-# being off), as services/zigbee2mqtt.nix does. Only the `automated-restore`
-# tier is dropped: it is the preseed unit, which has no container left to
-# precede. Delete that block after the rollback week.
+# Retired 2026-12-08 after the rollback week: the retention block (dataset,
+# sanoid/syncoid, Restic job, user) is gone. ZFS keeps the undeclared
+# dataset until it is destroyed by hand.
 #
 # Rollback: scale the cluster's esphome to 0 first, then set
 # modules.services.esphome.enable back to true and put esphome back in
@@ -41,7 +39,6 @@ let
   dataset = "tank/services/esphome";
   dataDir = "/var/lib/esphome";
   serviceEnabled = config.modules.services.esphome.enable or false;
-  esphomeIds = mylib.serviceUids.esphome;
   # The dashboard's device inventory for the fleet collector: Forge's own
   # container while it runs here, otherwise the cluster's Forge-only
   # LoadBalancer (k8s-gitops docs/apps/esphome.md).
@@ -257,65 +254,5 @@ in
         };
       };
     }
-
-    # Retention while ESPHome runs in the cluster: the same dataset,
-    # sanoid/syncoid and Restic job (`service-esphome`, the name backup
-    # discovery gave it) as when it ran here. The container factory created
-    # the user with the pinned ids from lib/service-uids.nix; the files are
-    # owned by those numbers. The build cache (/var/cache/esphome) was never
-    # backed up and is not kept.
-    (lib.mkIf (!serviceEnabled) {
-      users.users.esphome = {
-        uid = esphomeIds.uid;
-        group = "esphome";
-        isSystemUser = true;
-        description = "ESPHome user (moved to k8s; data owner)";
-      };
-      users.groups.esphome.gid = esphomeIds.gid;
-
-      modules.storage.datasets.services.esphome = {
-        mountpoint = dataDir;
-        recordsize = "128K";
-        compression = "zstd";
-        properties = { "com.sun:auto-snapshot" = "true"; };
-        owner = "esphome";
-        group = "esphome";
-        mode = "0770";
-        protection = {
-          class = "standard";
-          objectives = {
-            onsiteRpoSeconds = 86400;
-            offsiteRpoSeconds = null;
-            rtoSeconds = 28800;
-          };
-          requiredTiers = [
-            "local-snapshot"
-            "replication"
-            "nas-backup"
-          ];
-          consistency = "crash-consistent";
-          validator = "esphome-config";
-          allowEmptyBootstrap = false;
-          notes = ''
-            Moved to the k8s cluster (k8s-gitops docs/apps/esphome.md). This
-            dataset is the rollback copy as of the cutover; delete it in a
-            follow-up after a week.
-          '';
-        };
-      };
-
-      modules.backup.sanoid.datasets.${dataset} = forgeDefaults.mkSanoidDataset "esphome";
-
-      modules.services.backup.restic.jobs.service-esphome = {
-        enable = true;
-        inherit (forgeDefaults.backup) repository;
-        paths = [ dataDir ];
-        tags = [ "esphome" "esphome" "config" "firmware" "forge" ];
-        excludePatterns = config.modules.services.backup.serviceDiscovery.globalExcludes;
-        frequency = "daily";
-        useSnapshots = true;
-        zfsDataset = dataset;
-      };
-    })
   ];
 }
