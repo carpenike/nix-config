@@ -15,10 +15,9 @@
 # 2026-10-31 (services/scrypted.nix): 127.0.0.1 is no longer Scrypted. A
 # rollback that should show video needs them pointed at 10.30.0.31.
 #
-# The dataset holds nothing durable (protection class ephemeral), but it
-# stays declared and snapshotted under the same name, gated on the service
-# being off, so the protection manifest and the backup-guard counts do not
-# move. Delete that block, and this file, after the rollback week.
+# Retired 2026-12-08 after the rollback week: the retention block (dataset,
+# sanoid/syncoid, Restic job, user) is gone. ZFS keeps the undeclared
+# dataset until it is destroyed by hand.
 #
 # Rollback: scale the cluster's go2rtc to 0, set enable back to true, and
 # point Home Assistant's WebRTC Camera URL back at 10.20.0.30:1984.
@@ -76,10 +75,10 @@ in
       };
     }
 
-    # Unconditional: the same protection and snapshots whether the service
-    # runs here or in the cluster (the dataset itself is declared by the
-    # module when enabled, and by the block at the end when not).
-    {
+    # Protection and snapshots for the dataset the module declares. Only
+    # while go2rtc runs here: it moved to the k8s cluster (2026-12-01) and
+    # its Forge dataset was retired after the rollback week (2026-12-08).
+    (lib.mkIf serviceEnabled {
       modules.storage.datasets.services.go2rtc.protection = {
         class = "ephemeral";
         objectives = {
@@ -99,7 +98,7 @@ in
 
       # ZFS replication for DR
       modules.backup.sanoid.datasets.${dataset} = forgeDefaults.mkSanoidDataset "go2rtc";
-    }
+    })
 
     (lib.mkIf serviceEnabled {
       # Service health monitoring
@@ -115,42 +114,6 @@ in
         conditions = [
           "[STATUS] == 200"
         ];
-      };
-    })
-
-    # Retention while go2rtc runs in the cluster: the dataset the module
-    # declared (same mountpoint and properties), and its owner, which the
-    # module no longer creates. The uid comes back from /var/lib/nixos/uid-map.
-    (lib.mkIf (!serviceEnabled) {
-      users.users.go2rtc = {
-        isSystemUser = true;
-        group = "go2rtc";
-        description = "go2rtc service user (moved to k8s; data owner)";
-        home = "/var/lib/go2rtc";
-        createHome = false;
-      };
-      users.groups.go2rtc = { };
-
-      modules.storage.datasets.services.go2rtc = {
-        mountpoint = "/var/lib/go2rtc";
-        recordsize = "16K";
-        compression = "lz4";
-        properties = { "com.sun:auto-snapshot" = "true"; };
-        owner = "go2rtc";
-        group = "go2rtc";
-        mode = "0750";
-      };
-
-      # The Restic job backup discovery gave the enabled module
-      # (`backup = forgeDefaults.backup`), under the same name, so the
-      # backup-guard timer count does not move during the rollback window.
-      modules.services.backup.restic.jobs.service-go2rtc = {
-        enable = true;
-        inherit (forgeDefaults.backup) repository;
-        paths = [ "/var/lib/go2rtc" ];
-        tags = [ "go2rtc" ];
-        excludePatterns = config.modules.services.backup.serviceDiscovery.globalExcludes;
-        frequency = "daily";
       };
     })
   ];
