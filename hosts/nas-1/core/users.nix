@@ -41,6 +41,11 @@
 
       # nas-0 -> nas-1 replication
       "no-agent-forwarding,no-X11-forwarding ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGqQ7u2OJmATpxitJn2gZJrz+aKlaQJG9iaGW9uc/Lhp zfs-replication@nas-0"
+
+      # nas-0 (still TrueNAS CORE) -> nas-1 replication of tank/home and
+      # tank/share/pictures into backup/nas-0/zfs-recv. TrueNAS's replication
+      # SSH keypair. Remove once nas-0 runs NixOS and uses the key above.
+      "no-agent-forwarding,no-X11-forwarding,no-port-forwarding ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDRUMJ3iSyTSbisjAsCgyBlRLBc//TLYXOni2YeyQPWATf+GDZCyAz7WOrOWHCX31PuT7XdIewzOskw1j+0ZpoScQPab+g/xXpgaMHieXMXgbFWHsIAnps4tYlq4uxTIHGVV0ph7LpQQxLw8dDfP9Fjf7grcof8ylkYd1hBkpOBRAM6uHVQxyxHLUSiEVau57MPn66Oq2VuiBQhL1ity9jPLiAvxo1gaKh8I6f8zQHApF+eIyBM2K/rWUO5mtDjvtaoPyTJFXtJYW7WdNqODJwsMid3nvIWAjjpVKL3vCRTAlEAqY3ol6yhMmrlINjOO1NpxhFGrHibTS4jC9gn5Kvn truenas-replication@nas-0"
     ];
   };
 
