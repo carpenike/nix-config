@@ -115,7 +115,7 @@ in
 
     image = lib.mkOption {
       type = lib.types.str;
-      default = "ghcr.io/koush/scrypted:latest@sha256:e78b4fcecdd6c61acaaf22b50ccef303c738da58cc0be57afdb116521df52296";
+      default = "ghcr.io/koush/scrypted:latest@sha256:230d79ced6f2e850fe30f2153d44e1bf58ac387576c1d103c50ed5aac83de258";
       description = "Container image reference for Scrypted (pin to a digest in production).";
     };
 
