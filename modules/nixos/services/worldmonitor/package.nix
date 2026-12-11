@@ -59,20 +59,21 @@ in
 buildNpmPackage rec {
   pname = "worldmonitor";
   # renovate: depName=koala73/worldmonitor datasource=github-releases
-  version = "2.11.11";
+  version = "2.11.3";
 
   src = fetchFromGitHub {
     owner = "koala73";
     repo = "worldmonitor";
-    # v2.11.11 is annotated tag 3a449129d314745cd518d3d3903262803d53b700 of this
-    # commit. GitHub release tags are mutable. Renovate's regex manager rewrites `version` only, so keep the
+    # v2.11.3 is annotated tag 92a40b21b1972ddf3de2ea53de074e0208bba1f0 of this
+    # commit (github-actions, 2026-10-23T03:16:04Z). GitHub release tags are
+    # mutable. Renovate's regex manager rewrites `version` only, so keep the
     # commit here and move `nix-pin-version`, rev, and both hashes with it.
-    # nix-pin-version: 2.11.11
-    rev = "b3ff8658f66acb4e805765a4bb81057ce946e438";
-    hash = "sha256-zkmwXaBD4ncmo14oyfDVCYZ1WpXdQHthLbrw4xEO2R8=";
+    # nix-pin-version: 2.11.3
+    rev = "30aa0940eb6f26056400f14dd01245b2f4ea8005";
+    hash = "sha256-JfsUfYUx6HKqrU6wSD5eWIlcLRPPI+kMS+XEV5b6KsY=";
   };
 
-  npmDepsHash = "sha256-YDZgaJUE++bakistWLbo9hhXDVAo+XFvuyF3WGQBieE=";
+  npmDepsHash = "sha256-NnYNSLvnVxzOTO2xWMJ0hRnbFYj6kjBnbueI6OaFTAY=";
 
   # npm ci writes a temp dir inside the dependency cache. The fixed-output
   # cache is root-owned and read-only, so the install copies it first.
@@ -93,7 +94,7 @@ buildNpmPackage rec {
   # gitignored api/_inventory-facts.generated.js imported by the API.
   # npm ci --ignore-scripts skips it. Drop the script so npm rebuild cannot
   # start a nested install, and generate the module in buildPhase.
-  # Upstream: https://github.com/koala73/worldmonitor/blob/b3ff8658f66acb4e805765a4bb81057ce946e438/package.json
+  # Upstream: https://github.com/koala73/worldmonitor/blob/30aa0940eb6f26056400f14dd01245b2f4ea8005/package.json
   postPatch = ''
     ${nodejs_22}/bin/node -e '
       const fs = require("node:fs");
@@ -149,7 +150,7 @@ buildNpmPackage rec {
     # sidecar), and upstream's Tauri bundle and Dockerfile ship it. Without it
     # the sidecar exits with ERR_MODULE_NOT_FOUND before listening. Copy the
     # whole directory so other relative ../shared imports also resolve.
-    # Upstream: https://github.com/koala73/worldmonitor/blob/b3ff8658f66acb4e805765a4bb81057ce946e438/src-tauri/tauri.conf.json
+    # Upstream: https://github.com/koala73/worldmonitor/blob/30aa0940eb6f26056400f14dd01245b2f4ea8005/src-tauri/tauri.conf.json
     cp -r shared $out/share/worldmonitor/shared
 
     # Data files referenced by API handlers at runtime
