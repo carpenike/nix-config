@@ -29,7 +29,7 @@ in
 
   virtualisation.oci-containers.containers.stalwart = {
     # renovate: depName=docker.io/stalwartlabs/stalwart datasource=docker
-    image = "docker.io/stalwartlabs/stalwart:v1.2.1@sha256:ed3153af935f0125ed0424b2a6d7d5891915a9249189dda76860a27f906b64ea";
+    image = "docker.io/stalwartlabs/stalwart:v1.2.4@sha256:df7bab393cf4cf35c66358cec777d8329049b523ec0a3846f79741f9136b4518";
     # Host networking: port 25 on the public address, 8080 on the tailnet
     # (the firewall decides which), and the relay to the cluster leaves
     # through tailscale0's subnet route.
