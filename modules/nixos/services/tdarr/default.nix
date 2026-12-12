@@ -64,7 +64,7 @@ in
 
     image = lib.mkOption {
       type = lib.types.str;
-      default = "ghcr.io/haveagitgat/tdarr:3.02.00@sha256:980c9010a610a3b54405aa64d42dc8547c675c2ba227f8e57c0efbb17bd6414f";
+      default = "ghcr.io/haveagitgat/tdarr:3.12.00@sha256:335e6744d751a96633732fc45aa3e16b895d25ba20525b7179866c4b697203ff";
       description = ''
         Full container image name including tag or digest.
 
