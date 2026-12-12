@@ -78,7 +78,7 @@ in
     container = {
       image = lib.mkOption {
         type = lib.types.str;
-        default = "ghcr.io/home-operations/plex:1.43.5.11079@sha256:06ef0fc23e9af9bbaf284c3f27972f94e703d13d6f745edeb6818fcbebf6c673";
+        default = "ghcr.io/home-operations/plex:1.43.6.11212@sha256:afd4533e19711e14c95f2f39d2fefe73076e4959a130f8bde8bbb048e2ad2821";
         description = ''
           Container image for Plex (home-operations).
           Pin to specific version with digest for immutability.
