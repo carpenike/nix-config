@@ -330,7 +330,7 @@ in
   # Provides a web dashboard and API endpoint for NUT UPS monitoring
   # Configuration is done through the UI and stored in /var/lib/peanut/settings.yml
   virtualisation.oci-containers.containers.peanut = lib.mkIf serviceEnabled {
-    image = "docker.io/brandawg93/peanut:6.1.2@sha256:b58b9627f77448f25e29f772870ee01f0f5a245c6ad7d6e0d7f620d1bb0fb623";
+    image = "docker.io/brandawg93/peanut:6.2.0@sha256:b6bf626143cff8bc2797dd42cb7b231de833fa9fda9b770321c623c71433ec28";
     autoStart = true;
 
     environment = {
