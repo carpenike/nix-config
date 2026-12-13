@@ -139,7 +139,7 @@ mylib.mkContainerService {
   spec = {
     port = containerPort;
     inherit containerPort;
-    image = "ghcr.io/caozhiyuan/copilot-api:v2.10.18@sha256:78f8fb389a1a5f545a9d2cdff31b6949271f3d524c94a85adcb789c15edf36f5";
+    image = "ghcr.io/caozhiyuan/copilot-api:v2.10.19@sha256:8c42bb16d14c75955090b146636c9d4473a84861668f216d4bc47ab56099eb2e";
     operationalProfile = "ai";
     displayName = "Copilot API";
     function = "llm_inference_proxy";
