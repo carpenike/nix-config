@@ -278,7 +278,7 @@ in
 
       # Omada Controller with embedded MongoDB
       virtualisation.oci-containers.containers.omada = podmanLib.mkContainer "omada" {
-        image = "docker.io/mbentley/omada-controller:6.3.0.112@sha256:c2b389125a77a75bcf8a10d07045f46f4906da3409a1d956583b49fed343b32d";
+        image = "docker.io/mbentley/omada-controller:6.3.0.112@sha256:f3ba34a6cc3529f79219c81e77f2abc65ab468596b23e7c1015704884b95dd7c";
         environment = {
           "TZ" = "America/New_York";
           # Using embedded MongoDB (default behavior when MONGO_EXTERNAL is not set)
