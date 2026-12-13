@@ -54,7 +54,7 @@ in
         enable = true;
 
         # Use latest stable version with digest pinning (managed by Renovate)
-        image = "ghcr.io/autobrr/qui:v1.36.1@sha256:2db9bb4aa02f5337c2affc3b41485e8bf289d9f6d386588454fd72a35c3be6ef";
+        image = "ghcr.io/autobrr/qui:v1.38.0@sha256:4715dcb94b0648328526c95114058871a19e157458e4188eec0e1508bba379fb";
 
         # Basic configuration
         port = 7476;
