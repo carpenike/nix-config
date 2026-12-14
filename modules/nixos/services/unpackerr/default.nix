@@ -98,7 +98,7 @@ in
 
     image = lib.mkOption {
       type = lib.types.str;
-      default = "ghcr.io/unpackerr/unpackerr:v0.16.1@sha256:406586865431b40b29353d899fb75a788f5384743f7f381444db5fe55d206914";
+      default = "ghcr.io/unpackerr/unpackerr:v1.1.1@sha256:37cb1b91844cc3a4d07972855e203a772cff7a82d840d9ac2584e841f09f6713";
       description = "Unpackerr container image with SHA256 digest";
     };
 
