@@ -35,7 +35,7 @@ in
 
         # Use standard image (not supervised all-in-one)
         # Pin with digest for reproducibility; Renovate will update
-        image = "ghcr.io/connorgallopo/tracearr:3.3.1@sha256:caa85876e05973e5bd7e57d55c47166744ae1cae1bd43f3932a8df5855621436";
+        image = "ghcr.io/connorgallopo/tracearr:3.3.2@sha256:24867d9309da7660e04c9beabbc19f740b3a85ca1b79cb6171b71b0b493cd976";
 
         # Enable MaxMind GeoIP for accurate IP geolocation
         maxmindLicenseKeyFile = config.sops.secrets."tracearr/maxmind_license_key".path;
