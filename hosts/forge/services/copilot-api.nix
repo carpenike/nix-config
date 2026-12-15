@@ -50,7 +50,7 @@ in
         enable = true;
 
         # Pin container image (Renovate will update)
-        image = "ghcr.io/caozhiyuan/copilot-api:v2.10.22@sha256:ebfa1511f805e84e2cf7defa8b9e67ec95261263dc33251f76cb7e1dc5964fc3";
+        image = "ghcr.io/caozhiyuan/copilot-api:v2.10.23@sha256:6ab4ae52db43624a2bcfa32da7a72394cf74db63cbd62456dc037a6ea130b9f9";
 
         # 4141 is upstream's default and unused elsewhere on forge.
         port = listenPort;
