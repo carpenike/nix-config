@@ -18,7 +18,6 @@ in
       shfmt
       yamllint
       unstable.helm-ls
-      unstable.minio-client
     ]);
   };
 }

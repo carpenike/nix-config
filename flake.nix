@@ -18,6 +18,10 @@
 
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable"; # also see 'unstable-packages' overlay at 'overlays/default.nix"
+    # Pocket ID stays on 2.18.0 (this nixos-unstable rev) until the staged
+    # 2.19.3 -> 3.x upgrade runs. Used only by the pocket-id override in the
+    # unstable-packages overlay. Drop the input with that override.
+    nixpkgs-pocket-id.url = "github:NixOS/nixpkgs/fe13242281a67641c0102cdb1087f0ebe586c7df";
     # mx-edge, the internet-facing mail relay, runs the newest NixOS release
     # on its own instead of the release the rest of the fleet shares.
     nixpkgs-mx-edge.url = "github:NixOS/nixpkgs/nixos-26.05";

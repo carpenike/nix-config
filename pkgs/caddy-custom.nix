@@ -43,5 +43,5 @@ pkgs.caddy.withPlugins {
   # (plugin versions unchanged). Hash captured from forge build failure.
   # Updated 2026-10-15: pair Caddy 2.11.7 with caddy-security v1.4.1.
   # Hash captured from the exact fixed-output source probe.
-  hash = "sha256-BepmVnuLWG3uhGfsfaY2D5XIgLXcaxovarPZNf/zs5g=";
+  hash = "sha256-fu+7Jc5AYMg96AshhoF/WQLgJRsQ75kOYjZzaLXjnsk=";
 }
