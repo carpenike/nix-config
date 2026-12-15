@@ -28,7 +28,7 @@ mylib.mkContainerService {
   spec = {
     # Core service configuration
     port = 6052;
-    image = "ghcr.io/home-operations/esphome:2026.11.3@sha256:3a0bfe106eeb8a8f2bad1fffa3d4f8d5dea3ae5b8d33ffd18e5ca8e910f73d7d";
+    image = "ghcr.io/home-operations/esphome:2026.11.3@sha256:a592662237e0c36f4e2060a580a8dea06c9ee7e2d86bb774009010ae0b892b03";
     operationalProfile = "home-automation";
     displayName = "ESPHome";
     function = "esp_firmware";
