@@ -22,11 +22,6 @@
     # 2.19.3 -> 3.x upgrade runs. Used only by the pocket-id override in the
     # unstable-packages overlay. Drop the input with that override.
     nixpkgs-pocket-id.url = "github:NixOS/nixpkgs/fe13242281a67641c0102cdb1087f0ebe586c7df";
-    # Paperless-ngx 2.20.15 bridge pin. Paperless v3 (NixOS 26.11) only
-    # upgrades from 2.20.15 (migration 1075); forge was on 2.19.6. Run
-    # 2.20.15 once to migrate, then drop this input and the package
-    # override in hosts/forge/services/paperless.nix to move to v3.
-    nixpkgs-paperless.url = "github:NixOS/nixpkgs/30b364446a7aa3aeffd1995c318a599063e6d541";
     # mx-edge, the internet-facing mail relay, runs the newest NixOS release
     # on its own input instead of the release the rest of the fleet shares.
     # Since the fleet moved to 26.11 both point at the same release branch.

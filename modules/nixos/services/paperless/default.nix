@@ -177,14 +177,14 @@ in
       };
 
       mode = lib.mkOption {
-        type = lib.types.enum [ "skip" "redo" "force" "skip_noarchive" ];
-        default = "skip";
+        type = lib.types.enum [ "auto" "redo" "force" "off" ];
+        default = "auto";
         description = ''
-          OCR mode:
-          - skip: Skip OCR if document already has text
-          - redo: Re-OCR all documents
-          - force: Force OCR even if text exists
-          - skip_noarchive: Like skip, but don't store original
+          OCR mode (Paperless-ngx v3):
+          - auto: OCR only documents without embedded text (replaces v2 "skip")
+          - redo: Re-OCR all documents, replacing existing text layers
+          - force: Rasterize and OCR every document
+          - off: Never run OCR; extract PDF text with pdftotext only
         '';
       };
 
