@@ -41,6 +41,10 @@ rustPlatform.buildRustPackage {
   cargoHash = "sha256-gbJo6qzj2c3tzZuEjP8/XxJQjbZrYbjZAWIkqfpwhiM=";
 
   nativeBuildInputs = [ pkgs.perl ];
+  # cooklang-sync-client links the system libsqlite3 (-lsqlite3). On 25.11 it
+  # resolved through the toolchain by accident; since 26.11 the linker needs
+  # it declared.
+  buildInputs = [ pkgs.sqlite ];
 
   # Upstream's default feature set includes `self-update`, which adds a
   # `cook update` subcommand that downloads a release binary over the running

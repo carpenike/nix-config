@@ -1,8 +1,7 @@
 # The mail relay is a server: shell and git only, no development
-# toolchains. It also runs a newer NixOS than the fleet (26.05), which no
-# longer has some packages the language modules name (nodePackages), and
-# Hydra does not cache its Python 3.11 set, which the backup tools use.
-# Nothing on this host is backed up by them.
+# toolchains. (This once also avoided packages its newer NixOS lacked; the
+# fleet has since caught up to the same 26.11 release.) Nothing on this host
+# is backed up by the backup tools.
 { lib, ... }:
 {
   modules.utilities.backupTools.enable = false;

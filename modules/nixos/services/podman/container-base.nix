@@ -60,18 +60,22 @@ in
       };
     };
 
-    # Enhanced journald configuration for containers
-    services.journald.extraConfig = ''
+    # Enhanced journald configuration for containers.
+    # NixOS 26.11 dropped services.journald.extraConfig for settings.Journal.
+    # The values are mkDefault so a host can set its own (Forge raises
+    # SystemMaxUse to 8G in hosts/forge/core/system-services.nix); with the
+    # old text option the later block silently won instead.
+    services.journald.settings.Journal = {
       # Increased rate limits for container logs
-      RateLimitBurst=10000
-      RateLimitInterval=30s
+      RateLimitBurst = lib.mkDefault 10000;
+      RateLimitIntervalSec = lib.mkDefault "30s";
       # Storage limits
-      SystemMaxUse=2G
-      RuntimeMaxUse=1G
+      SystemMaxUse = lib.mkDefault "2G";
+      RuntimeMaxUse = lib.mkDefault "1G";
       # Better container log handling
-      MaxLevelStore=info
-      MaxLevelSyslog=info
-    '';
+      MaxLevelStore = lib.mkDefault "info";
+      MaxLevelSyslog = lib.mkDefault "info";
+    };
 
     # Enable logrotate if needed
     services.logrotate.enable = cfg.enableLogRotation;

@@ -403,7 +403,9 @@ in
 
       # Restart policy
       serviceConfig = {
-        Restart = "always";
+        # mkForce: since NixOS 26.11 oci-containers sets Restart = "on-failure"
+        # at normal priority, which would otherwise conflict.
+        Restart = lib.mkForce "always";
         RestartSec = "30s";
       };
     };

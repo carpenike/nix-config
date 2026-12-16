@@ -648,9 +648,12 @@ in
           PAPERLESS_OCR_ROTATE_PAGES_THRESHOLD = toString cfg.ocr.rotateThreshold;
           PAPERLESS_OCR_OUTPUT_TYPE = cfg.ocr.outputType;
 
-          # Gotenberg endpoint - must match our custom port to avoid Grafana conflict
+          # Gotenberg endpoint - must match our custom port to avoid Grafana conflict.
+          # mkDefault: since NixOS 26.11 the upstream module sets this itself
+          # (from services.gotenberg.port, which we set to the same port) when
+          # configureTika is on.
           PAPERLESS_TIKA_GOTENBERG_ENDPOINT = lib.mkIf cfg.gotenberg.enable
-            "http://localhost:${toString cfg.gotenberg.port}";
+            (lib.mkDefault "http://localhost:${toString cfg.gotenberg.port}");
 
           # Consumer settings
           PAPERLESS_CONSUMER_RECURSIVE = if cfg.consumer.recursive then "true" else "false";

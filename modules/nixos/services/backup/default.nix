@@ -519,7 +519,6 @@ in
         "plex"
         "sonarr"
         "dispatcharr"
-        "promtail"
         "observability"
         "postgres"
         "node-exporter"

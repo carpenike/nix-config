@@ -69,11 +69,10 @@ in
   # Add restic-backup user to media group for backup access
   # Media services (sonarr, radarr, bazarr, prowlarr, qbittorrent, recyclarr, etc.)
   # all run as group "media" (GID 65537) with 0750 directory permissions
-  # Also add monitoring service groups (grafana, loki, promtail)
+  # Also add monitoring service groups (grafana, loki)
   users.users.restic-backup.extraGroups = [
     "media" # All *arr services, qbittorrent, recyclarr, etc.
     "grafana" # Grafana dashboards and database
     "loki" # Loki log storage
-    "promtail" # Promtail positions file
   ];
 }

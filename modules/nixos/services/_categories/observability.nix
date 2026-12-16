@@ -12,6 +12,5 @@
     ../loki # Log aggregation
     ../node-exporter # Host metrics exporter
     ../observability # Unified observability stack
-    ../promtail # Log shipping agent
   ];
 }

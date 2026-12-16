@@ -47,6 +47,13 @@
         config = {
           allowUnfree = true;
           allowUnfreePredicate = _: true;
+          # WORKAROUND (2026-12-16): NixOS 26.11 marks pinchflat insecure for
+          # CVEs in its Elixir dependencies. Forge runs the same 2025.9.26
+          # release it ran on 25.11, behind Caddy + PocketID. Pinned to the
+          # exact name-version so a new release has to be reviewed again.
+          # Check: switch Forge to pkgs.pinchflat-ngx (the maintained fork
+          # nixpkgs suggests) or drop pinchflat; then remove this entry.
+          permittedInsecurePackages = [ "pinchflat-2025.9.26" ];
         };
       };
       modules = [
