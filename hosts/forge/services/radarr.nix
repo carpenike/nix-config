@@ -16,7 +16,7 @@ in
         enable = true;
 
         # Pin container image to specific version with digest
-        image = "ghcr.io/home-operations/radarr:7.1.0@sha256:d259bde2be6b1997c1832cf981d50017f919b305ed3dc9ce445c4661956553f3";
+        image = "ghcr.io/home-operations/radarr:7.1.1@sha256:413f77b7d1620fab6cf6910f1872d86326d0f18bb6eef9c5c98cdbb497670a2c";
 
         # Raised from the module default of 512M. Radarr already runs at that
         # ceiling (cgroup memory.peak == memory.max, swapping) in normal
