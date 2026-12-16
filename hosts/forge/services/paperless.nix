@@ -3,7 +3,7 @@
 # Host-specific configuration for Paperless-ngx on 'forge'.
 # Paperless-ngx is a self-hosted document management system with OCR.
 
-{ config, lib, pkgs, ... }:
+{ config, lib, pkgs, inputs, ... }:
 let
   forgeDefaults = import ../lib/defaults.nix { inherit config lib; };
   inherit (config.networking) domain;
@@ -128,6 +128,17 @@ in
 {
   config = lib.mkMerge [
     {
+      # PIN: Paperless-ngx 2.20.15 (bridge release). v3 refuses to start on a
+      # pre-2.20.15 database (forge was 2.19.6, migration 1074). Remove this
+      # and the nixpkgs-paperless flake input once 2.20.15 has migrated.
+      services.paperless.package = lib.mkForce
+        (import inputs.nixpkgs-paperless {
+          inherit (pkgs.stdenv.hostPlatform) system;
+        }).paperless-ngx;
+      # The 26.11 module reads the v3-only tiktokenCacheDir unless AI is off.
+      # 2.20.15 has no AI features; drop this together with the pin above.
+      services.paperless.settings.PAPERLESS_AI_ENABLED = false;
+
       services.paperless.settings = {
         # Prevent a single blocking request from hanging the web service.
         GRANIAN_WORKERS = toString granianWorkers;
