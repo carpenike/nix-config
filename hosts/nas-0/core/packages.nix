@@ -32,6 +32,8 @@
     nfs-utils
   ];
 
-  # Enable command-not-found for convenience
-  programs.command-not-found.enable = true;
+  # command-not-found reads programs.sqlite, which only nixpkgs channel
+  # tarballs ship. This flake pulls nixpkgs from GitHub, so with it on the
+  # host fails to evaluate ("programs.sqlite does not exist"). Left off.
+  programs.command-not-found.enable = false;
 }

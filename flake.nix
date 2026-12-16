@@ -839,6 +839,13 @@
                 ];
                 allowedExact = [
                   "notify-boot"
+                  # NixOS 26.11 upstream units: paperless-secret-key only
+                  # writes the key file when it is missing; post-boot is
+                  # restartIfChanged = false (once per boot); sleep-actions
+                  # runs around suspend, which Forge never does.
+                  "paperless-secret-key"
+                  "post-boot"
+                  "sleep-actions"
                   "paperless-env"
                   "peanut-config"
                   "policy-routing-main"
@@ -932,7 +939,6 @@
                   "tank/services/kometa"
                   "tank/services/miniflux"
                   "tank/services/prometheus"
-                  "tank/services/promtail"
                   "tank/services/redis"
                   "tank/services/recyclarr"
                   "tank/services/searxng"
@@ -970,7 +976,7 @@
               assert manifest.schemaVersion == 1;
               assert manifest.summary.total >= 60;
               assert manifest.summary.classified
-                == 46 + builtins.length agentHostStateNames
+                == 45 + builtins.length agentHostStateNames
                 + builtins.length obsidianVaultStates;
               assert manifest.summary.byClass == {
                 critical = 10;
@@ -978,7 +984,9 @@
                 # retained Forge datasets of teslamate and go2rtc (ephemeral)
                 # and esphome and music-assistant (standard) were retired a
                 # week after their move to the k8s cluster.
-                ephemeral = 19;
+                # 18 since 2026-12-16: Promtail (removed in NixOS 26.11) gave
+                # way to Alloy, which keeps no dataset.
+                ephemeral = 18;
                 # 15 since 2026-08-17: lading gained a declared dataset. It
                 # had been running on the impermanence-rolled-back root with
                 # no dataset and no persistence entry, so its state was wiped
