@@ -630,6 +630,11 @@ in
           # Base URL for links
           PAPERLESS_URL = lib.mkIf (cfg.reverseProxy != null && cfg.reverseProxy.enable)
             "https://${cfg.reverseProxy.hostName}";
+          # v3 accepts only PAPERLESS_URL's host and `localhost` once the URL is
+          # set. Local callers (health check, paperless-ai bridge scripts) use
+          # 127.0.0.1, so allow it too.
+          PAPERLESS_ALLOWED_HOSTS = lib.mkIf (cfg.reverseProxy != null && cfg.reverseProxy.enable)
+            "127.0.0.1";
 
           # Database
           PAPERLESS_DBENGINE = "postgresql";

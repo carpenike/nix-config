@@ -39,25 +39,18 @@ let
   # consume tree so they stay on the share and in the document backups, but
   # ignored by the consumer) instead of being retried on every restart.
   quarantineDirName = ".quarantine";
-  # Paperless replaces its default ignore list when this is set, so repeat
-  # the upstream defaults (paperless-ngx 2.19 IGNORABLE_FILES) and add the
-  # quarantine directory and common in-progress upload names.
+  # Paperless v3 always ignores its built-in files (.DS_Store, ._*,
+  # desktop.ini, Thumbs.db) and directories (.stfolder, .stversions,
+  # .localized, @eaDir, ...). These settings only add to that. v3 reads
+  # the patterns as Python regexes matched against file names, not globs.
   consumerIgnorePatterns = [
-    ".DS_Store"
-    ".DS_STORE"
-    "._*"
-    ".stfolder/*"
-    ".stversions/*"
-    ".localized/*"
-    "desktop.ini"
-    "@eaDir/*"
-    "Thumbs.db"
-    "${quarantineDirName}/*"
-    "*.tmp"
-    "*.part"
-    "*.partial"
-    "~$*"
+    "\\.tmp$"
+    "\\.part$"
+    "\\.partial$"
+    "^~\\$"
   ];
+  # Matched by directory name; keeps parked scans out of the consumer.
+  consumerIgnoreDirs = [ quarantineDirName ];
   # A PDF that has not changed for 30 minutes and still has no %%EOF trailer
   # (or is empty) is an aborted upload: Paperless would fail it again on every
   # restart, so park it. Runs before the consumer's startup scan and every
@@ -141,6 +134,7 @@ in
         PAPERLESS_CONSUMER_POLLING_DELAY = toString consumerPollingDelaySeconds;
         PAPERLESS_CONSUMER_POLLING_RETRY_COUNT = toString consumerPollingRetryCount;
         PAPERLESS_CONSUMER_IGNORE_PATTERNS = builtins.toJSON consumerIgnorePatterns;
+        PAPERLESS_CONSUMER_IGNORE_DIRS = builtins.toJSON consumerIgnoreDirs;
         # Keep raw archive paths understandable outside the application.
         PAPERLESS_FILENAME_FORMAT = "{{ created_year }}/{{ correspondent }}/{{ document_type }}/{{ title }}";
         PAPERLESS_FILENAME_FORMAT_REMOVE_NONE = "true";
