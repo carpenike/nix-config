@@ -17,7 +17,7 @@
 let
   # VueTorrent package (pinned for reproducibility)
   vuetorrentPackage = pkgs.fetchzip {
-    url = "https://github.com/VueTorrent/VueTorrent/releases/download/v2.36.1/vuetorrent.zip";
+    url = "https://github.com/VueTorrent/VueTorrent/releases/download/v2.39.0/vuetorrent.zip";
     # Unpacked v2.36.1 release asset. The URL and this hash move together;
     # Renovate rewrites only the URL. Move nix-pin-version with that hash.
     # nix-pin-version: 2.36.1
