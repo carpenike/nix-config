@@ -61,7 +61,6 @@ let
       "prometheus"
       "prometheus-node-exporter"
       "prometheus-postgres-exporter"
-      "promtail"
       "resilio"
       "tautulli"
       # zigbee2mqtt left this list with the Forge service (moved to the cluster).

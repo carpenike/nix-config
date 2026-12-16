@@ -20,8 +20,8 @@ in
 
       # Use fd for file finding (faster than find)
       defaultCommand = "fd --type f --hidden --follow --exclude .git";
-      fileWidgetCommand = "fd --type f --hidden --follow --exclude .git";
-      changeDirWidgetCommand = "fd --type d --hidden --follow --exclude .git";
+      fileWidget.command = "fd --type f --hidden --follow --exclude .git";
+      changeDirWidget.command = "fd --type d --hidden --follow --exclude .git";
 
       defaultOptions = [
         "--height 40%"
@@ -31,16 +31,16 @@ in
       ];
 
       # Ctrl+T: files, Ctrl+R: history, Alt+C: cd
-      fileWidgetOptions = [
+      fileWidget.options = [
         "--preview 'bat --color=always --style=numbers --line-range=:500 {} 2>/dev/null || cat {}'"
       ];
 
-      historyWidgetOptions = [
+      historyWidget.options = [
         "--sort"
         "--exact"
       ];
 
-      changeDirWidgetOptions = [
+      changeDirWidget.options = [
         "--preview 'eza --tree --color=always {} | head -200'"
       ];
     };

@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 
 let
   # Centralized Cloudflare R2 configuration for offsite backups
@@ -43,7 +43,7 @@ in
     ./infrastructure/monitoring-ui.nix
     ./infrastructure/monitoring.nix # GPU, SMART, instance-down, host-rebooted alerts
     ./infrastructure/nas-monitoring.nix # Prometheus scrape targets + alerts for nas-0/nas-1
-    ./infrastructure/observability # Prometheus, Alertmanager, Grafana, Loki, Promtail
+    ./infrastructure/observability # Prometheus, Alertmanager, Loki, Alloy
 
     # Secrets
     ./secrets.nix
@@ -303,6 +303,10 @@ in
     };
 
     # System service configurations (rsyslog, caddy, journald) moved to ./core/system-services.nix
+
+    # The newest Nix rather than the release default (2.36 vs 2.35 on 26.11),
+    # as on mx-edge.
+    nix.package = pkgs.nixVersions.latest;
 
     system.stateVersion = "25.05"; # Set to the version being installed (new system, never had 23.11)
   };

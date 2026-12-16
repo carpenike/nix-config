@@ -14,7 +14,6 @@
 #   $out/bin/worldmonitor-api          — wrapper script
 
 { lib
-, pkgs
 , fetchFromGitHub
 , buildNpmPackage
 , nodejs_22
@@ -24,37 +23,6 @@
 , python3
 , makeWrapper
 }:
-
-let
-  # nixpkgs 25.11 prefetch-npm-deps treats `resolved: "file:…"` as a URL and
-  # panics when the entry has no integrity. v2.11.3 vendors braces and
-  # stream-json that way. Later nixpkgs skips the file scheme; this is that
-  # skip, scoped to this package's dependency fetch.
-  prefetch-npm-deps = pkgs.prefetch-npm-deps.overrideAttrs (old: {
-    nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ python3 ];
-    postPatch = (old.postPatch or "") + ''
-      python3 - <<'PY'
-      from pathlib import Path
-      path = Path("src/parse/lock.rs")
-      text = path.read_text()
-      old = ".filter(|(n, p)| !n.is_empty() && matches!(p.resolved, Some(UrlOrString::Url(_))))"
-      new = """.filter(|(n, p)| {
-                  !n.is_empty()
-                      && match &p.resolved {
-                          Some(UrlOrString::Url(url)) => url.scheme() != "file",
-                          _ => false,
-                      }
-              })"""
-      if old not in text:
-          raise SystemExit("prefetch-npm-deps filter no longer matches")
-      path.write_text(text.replace(old, new, 1))
-      PY
-    '';
-  });
-  fetchNpmDeps = pkgs.fetchNpmDeps.override {
-    inherit prefetch-npm-deps;
-  };
-in
 
 buildNpmPackage rec {
   pname = "worldmonitor";
@@ -79,13 +47,10 @@ buildNpmPackage rec {
   # cache is root-owned and read-only, so the install copies it first.
   makeCacheWritable = true;
 
-  # buildNpmPackage's bundled fetcher is the unpatched one. Pass the fetcher
-  # that skips vendored file: URLs; npm ci still installs those from vendor/.
-  npmDeps = fetchNpmDeps {
-    name = "${pname}-${version}-npm-deps";
-    inherit src;
-    hash = npmDepsHash;
-  };
+  # v2.11.3 vendors braces and stream-json as `resolved: "file:…"` entries.
+  # nixpkgs 25.11's prefetch-npm-deps needed a patch to skip those; 26.11's
+  # skips the file scheme itself, so the default fetcher is used. npm ci
+  # still installs them from vendor/.
 
   nodejs = nodejs_22;
   NODE_PATH = "${node-gyp}/lib/node_modules";

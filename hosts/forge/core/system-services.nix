@@ -10,10 +10,11 @@
   services.avahi = {
     enable = true;
     nssmdns4 = true; # Enable mDNS resolution in NSS for .local domains
-    publish = {
-      enable = true;
-      addresses = true; # Publish host addresses
-      workstation = false; # Don't publish workstation service
+    # NixOS 26.11 moved the publish.* options to settings.publish.
+    settings.publish = {
+      disable-publishing = false;
+      publish-addresses = true; # Publish host addresses
+      publish-workstation = false; # Don't publish workstation service
     };
     # Allow containers to use host Avahi via socket
     # The socket is at /var/run/avahi-daemon/socket
@@ -82,11 +83,11 @@
   # Enable persistent journald storage for log retention across reboots
   # Critical for disaster recovery operation visibility and debugging
   #
-  # CAREFUL: `services.journald.extraConfig` is plain text concatenation, and
-  # podman's container-base module also writes SystemMaxUse/RuntimeMaxUse into
-  # the same journald.conf. systemd takes the LAST occurrence of a key, so
-  # whichever block lands second silently wins — this one did, capping forge at
-  # 500M and overriding the 2G that container-base deliberately asks for.
+  # History: under the old `services.journald.extraConfig` text option, this
+  # block and podman's container-base both wrote SystemMaxUse, and whichever
+  # landed last silently won (once capping forge at 500M). Since NixOS 26.11
+  # both use settings.Journal; container-base sets mkDefault values, so the
+  # values here win explicitly.
   #
   # At ~147k lines/day (roughly 500M) that cap held about ONE DAY of history on
   # a host with 335G free, which is how the 2026-08-12 Hermes MCP outage became
@@ -95,12 +96,12 @@
   # actually investigated in. Raise it if that still proves too short; there is
   # ample room.
   services.journald = {
-    storage = "persistent";
-    extraConfig = ''
-      SystemMaxUse=8G
-      RuntimeMaxUse=1G
-      MaxFileSec=1month
-    '';
+    settings.Journal = {
+      Storage = "persistent";
+      SystemMaxUse = "8G";
+      RuntimeMaxUse = "1G";
+      MaxFileSec = "1month";
+    };
   };
 
   # Logrotate for rsyslog-managed files (not handled by journald)

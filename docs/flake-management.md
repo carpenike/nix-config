@@ -6,11 +6,11 @@ This document describes how flake inputs are managed, updated, and pinned in thi
 
 | Input | Branch/Version | Purpose | Follows nixpkgs? |
 |-------|---------------|---------|------------------|
-| `nixpkgs` | nixos-25.11 | Stable packages for hosts | - |
+| `nixpkgs` | nixos-26.11 | Stable packages for hosts | - |
 | `nixpkgs-unstable` | nixos-unstable | Bleeding-edge packages via overlay | No |
 | `actual-nixpkgs` | `e2587cae` | Immutable Actual Budget 26.7.0 package pin | No |
-| `home-manager` | release-25.11 | User environment management | Yes |
-| `nix-darwin` | nix-darwin-25.11 | macOS system configuration | Yes |
+| `home-manager` | release-26.11 | User environment management | Yes |
+| `nix-darwin` | nix-darwin-26.11 | macOS system configuration | Yes |
 | `hardware` | latest | NixOS hardware profiles | No (pure module) |
 | `flake-parts` | latest | Flake structure | Yes (nixpkgs-lib) |
 | `disko` | latest | Declarative partitioning | Yes |
@@ -26,7 +26,7 @@ This document describes how flake inputs are managed, updated, and pinned in thi
 ### Input Categories
 
 **Stable Branch Inputs**: `nixpkgs`, `home-manager`, `nix-darwin`
-- Pinned to NixOS release branches (currently 25.11)
+- Pinned to NixOS release branches (currently 26.11)
 - Provides stable, tested packages
 - Updated when new NixOS release occurs
 
@@ -99,7 +99,7 @@ task nix:build-darwin host=macbook
 
 | Category | Strategy | Example |
 |----------|----------|---------|
-| Core (nixpkgs, HM) | Release branch | `nixos-25.11` |
+| Core (nixpkgs, HM) | Release branch | `nixos-26.11` |
 | Theme/style | Exact version | `catppuccin` at `v1.0.2` |
 | Utilities | Latest + follows | `sops-nix` follows nixpkgs |
 | Hardware | Latest | No nixpkgs dependency |
@@ -179,13 +179,13 @@ unstable-packages = final: prev: {
 
 ## NixOS Release Upgrades
 
-When upgrading to a new NixOS release (e.g., 25.11 → 26.05):
+When upgrading to a new NixOS release (e.g., 26.11 → 27.05):
 
 1. **Update branch references** in `flake.nix`:
    ```nix
-   nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
-   home-manager.url = "github:nix-community/home-manager/release-26.05";
-   nix-darwin.url = "github:LnL7/nix-darwin/nix-darwin-26.05";
+   nixpkgs.url = "github:NixOS/nixpkgs/nixos-27.05";
+   home-manager.url = "github:nix-community/home-manager/release-27.05";
+   nix-darwin.url = "github:nix-darwin/nix-darwin/nix-darwin-27.05";
    ```
 
 2. **Update flake.lock**:

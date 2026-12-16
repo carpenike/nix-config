@@ -360,7 +360,7 @@ in
 
       # Environment file for secrets (only set if configured)
     } // lib.optionalAttrs (cfg.environmentFile != null) {
-      environmentFile = cfg.environmentFile;
+      environmentFiles = [ cfg.environmentFile ];
     };
 
     # -------------------------------------------------------------------------

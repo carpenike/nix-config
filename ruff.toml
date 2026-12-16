@@ -1,0 +1,6 @@
+# ruff 0.17 (NixOS 26.11) widened its default rule set. Keep the rules this
+# repo has always been linted with (the pre-0.17 defaults) so the release
+# upgrade doesn't also become a Python lint sweep. Widen deliberately, in
+# its own change.
+[lint]
+select = ["E4", "E7", "E9", "F"]

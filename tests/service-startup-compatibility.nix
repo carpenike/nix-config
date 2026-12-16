@@ -40,7 +40,8 @@ let
     beszel-preserves-legacy-startup =
       legacyBeszel.systemd.services.beszel-hub.serviceConfig.ExecStartPre == [
         "${legacyBeszel.modules.services.beszel.hub.package}/bin/beszel-hub migrate up"
-        "${legacyBeszel.modules.services.beszel.hub.package}/bin/beszel-hub history-sync"
+        # NixOS 26.11's upstream module spells this `migrate history-sync`.
+        "${legacyBeszel.modules.services.beszel.hub.package}/bin/beszel-hub migrate history-sync"
       ];
     beszel-preserves-private-state =
       !c.systemd.services.beszel-hub.serviceConfig.DynamicUser

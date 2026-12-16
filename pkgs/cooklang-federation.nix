@@ -52,6 +52,9 @@ rustPlatform.buildRustPackage {
   buildInputs = [
     pkgs.openssl
     pkgs.sqlite
+    # Since NixOS 26.11 zstd-sys links the system libzstd through pkg-config
+    # instead of building its bundled copy.
+    pkgs.zstd
   ];
 
   preFixup = ''

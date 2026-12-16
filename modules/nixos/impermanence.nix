@@ -19,8 +19,6 @@
 }:
 let
   cfg = config.modules.system.impermanence;
-  # Check if systemd stage1 is enabled
-  useSystemdInitrd = config.boot.initrd.systemd.enable or false;
 
   # Type for persistence directory entries (supports both string and attrset forms)
   persistenceDirType = lib.types.either lib.types.str (lib.types.submodule {
@@ -134,17 +132,14 @@ in
     # ZFS rollback configuration
     # =========================================================================
 
-    # Rollback root to blank snapshot during initrd
-    # Support both legacy and systemd stage1 initrd
-    boot.initrd.postDeviceCommands = lib.mkIf (!useSystemdInitrd) (lib.mkAfter ''
-      zfs rollback -r ${cfg.rootPoolName}@${cfg.rootBlankSnapshotName}
-    '');
-
-    # Systemd stage1 rollback service (used when boot.initrd.systemd.enable = true)
-    boot.initrd.systemd.services.rollback = lib.mkIf useSystemdInitrd {
+    # Rollback root to blank snapshot during initrd.
+    # NixOS 26.11 removed the scripted stage 1 (and boot.initrd.systemd.enable
+    # with it), so the systemd stage 1 service is the only path. It runs after
+    # the root pool is imported and before /sysroot is mounted.
+    boot.initrd.systemd.services.rollback = {
       description = "Rollback ZFS root to blank snapshot";
       wantedBy = [ "initrd.target" ];
-      after = [ "zfs-import-rpool.service" ];
+      after = [ "zfs-import-${builtins.head (lib.splitString "/" cfg.rootPoolName)}.service" ];
       before = [ "sysroot.mount" ];
       path = [ config.boot.zfs.package ];
       unitConfig.DefaultDependencies = "no";

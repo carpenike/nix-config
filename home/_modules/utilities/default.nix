@@ -1,7 +1,7 @@
 { lib, config, pkgs, ... }: {
-  # The backup tools are built on python311Packages, which Hydra caches for
-  # the fleet's 25.11 but not for 26.05 (mx-edge), where they would pull a
-  # full Python 3.11 test stack (pandas, matplotlib, mypy) from source.
+  # The backup tools are built on python3Packages (python311Packages until
+  # the fleet moved to NixOS 26.11, where Python 3.11 is no longer cached and
+  # parts of its set no longer evaluate). mx-edge still turns them off.
   options.modules.utilities.backupTools.enable =
     lib.mkEnableOption "the backup-list, backup-status and syncoid-list CLIs"
     // { default = true; };

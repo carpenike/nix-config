@@ -78,7 +78,6 @@ in
           autoDiscovery.enable = true;
           # Disable other components for this test
           loki.enable = false;
-          promtail.enable = false;
           grafana.enable = false;
         };
 

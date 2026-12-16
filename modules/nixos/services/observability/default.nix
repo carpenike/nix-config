@@ -1,15 +1,15 @@
 # Thin Observability Orchestrator
 #
 # This module provides a simple "enable the observability stack" toggle that:
-# - Enables and wires together Loki, Promtail, Grafana, and optionally Prometheus
+# - Enables Loki, Grafana, and optionally Prometheus
 # - Configures auto-discovery of service metrics
-# - Wires Promtail → Loki and Grafana datasources automatically
+# - Wires Grafana datasources automatically (log shipping is host-level;
+#   Forge uses Grafana Alloy since NixOS 26.11 removed Promtail)
 #
 # It does NOT re-expose individual service options. Users who need to customize
-# Loki retention, Grafana OIDC, Promtail scrape configs, etc. should configure
+# Loki retention, Grafana OIDC, etc. should configure
 # those directly on the individual modules:
 #   - modules.services.loki.*
-#   - modules.services.promtail.*
 #   - modules.services.grafana.*
 #   - services.prometheus.*
 #
@@ -73,7 +73,7 @@ let
 in
 {
   options.modules.services.observability = {
-    enable = mkEnableOption "observability stack (Loki + Promtail + Grafana)";
+    enable = mkEnableOption "observability stack (Loki + Grafana)";
 
     # Component toggles - default to enabled when stack is enabled
     loki.enable = mkOption {
@@ -81,13 +81,6 @@ in
       default = cfg.enable;
       defaultText = lib.literalExpression "config.modules.services.observability.enable";
       description = "Enable Loki log aggregation server";
-    };
-
-    promtail.enable = mkOption {
-      type = types.bool;
-      default = cfg.enable;
-      defaultText = lib.literalExpression "config.modules.services.observability.enable";
-      description = "Enable Promtail log shipping agent";
     };
 
     grafana.enable = mkOption {
@@ -133,7 +126,7 @@ in
       enable = mkOption {
         type = types.bool;
         default = true;
-        description = "Enable default alerting rules for Loki and Promtail";
+        description = "Enable default alerting rules for Loki and the log shipper";
       };
 
       rules = mkOption {
@@ -160,13 +153,14 @@ in
             };
           }
           {
-            alert = "PromtailDroppingLogs";
-            expr = "increase(promtail_client_dropped_bytes_total[5m]) > 0";
+            # Promtail's PromtailDroppingLogs, ported to Alloy's loki.write.
+            alert = "AlloyDroppingLogs";
+            expr = "increase(loki_write_dropped_bytes_total[5m]) > 0";
             for = "5m";
-            labels = { severity = "critical"; service = "promtail"; };
+            labels = { severity = "critical"; service = "alloy"; };
             annotations = {
-              summary = "Promtail is dropping logs";
-              description = "Promtail has dropped {{ $value }} bytes of logs in the last 5 minutes";
+              summary = "Alloy is dropping logs";
+              description = "Alloy has dropped {{ $value }} bytes of logs in the last 5 minutes";
             };
           }
         ];
@@ -178,12 +172,8 @@ in
   config = mkIf cfg.enable {
     # Enable individual services - they configure themselves
     modules.services.loki.enable = mkIf cfg.loki.enable true;
-    modules.services.promtail.enable = mkIf cfg.promtail.enable true;
     modules.services.grafana.enable = mkIf cfg.grafana.enable true;
 
-    # Wire Promtail to local Loki instance
-    modules.services.promtail.lokiUrl = mkIf (cfg.promtail.enable && cfg.loki.enable)
-      "http://127.0.0.1:${toString config.modules.services.loki.port}";
 
     # Auto-configure Grafana datasources (use mkDefault so host config can override)
     modules.services.grafana.autoConfigure = mkIf cfg.grafana.enable {

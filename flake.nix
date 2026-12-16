@@ -16,15 +16,16 @@
   inputs = {
     #################### Official NixOS and HM Package Sources ####################
 
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.11";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable"; # also see 'unstable-packages' overlay at 'overlays/default.nix"
     # Pocket ID stays on 2.18.0 (this nixos-unstable rev) until the staged
     # 2.19.3 -> 3.x upgrade runs. Used only by the pocket-id override in the
     # unstable-packages overlay. Drop the input with that override.
     nixpkgs-pocket-id.url = "github:NixOS/nixpkgs/fe13242281a67641c0102cdb1087f0ebe586c7df";
     # mx-edge, the internet-facing mail relay, runs the newest NixOS release
-    # on its own instead of the release the rest of the fleet shares.
-    nixpkgs-mx-edge.url = "github:NixOS/nixpkgs/nixos-26.05";
+    # on its own input instead of the release the rest of the fleet shares.
+    # Since the fleet moved to 26.11 both point at the same release branch.
+    nixpkgs-mx-edge.url = "github:NixOS/nixpkgs/nixos-26.11";
 
     # Actual Budget 26.7 compatibility pin. Keep independent from the moving
     # unstable input until nixos-25.11 provides Actual >= 26.7.0.
@@ -59,7 +60,7 @@
     # home-manager - home user+dotfile manager
     # https://github.com/nix-community/home-manager
     home-manager = {
-      url = "github:nix-community/home-manager/release-25.11";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -116,7 +117,7 @@
     # nix-darwin - nix modules for darwin (MacOS)
     # https://github.com/LnL7/nix-darwin
     nix-darwin = {
-      url = "github:LnL7/nix-darwin/nix-darwin-25.11";
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -838,6 +839,13 @@
                 ];
                 allowedExact = [
                   "notify-boot"
+                  # NixOS 26.11 upstream units: paperless-secret-key only
+                  # writes the key file when it is missing; post-boot is
+                  # restartIfChanged = false (once per boot); sleep-actions
+                  # runs around suspend, which Forge never does.
+                  "paperless-secret-key"
+                  "post-boot"
+                  "sleep-actions"
                   "paperless-env"
                   "peanut-config"
                   "policy-routing-main"
@@ -931,7 +939,6 @@
                   "tank/services/kometa"
                   "tank/services/miniflux"
                   "tank/services/prometheus"
-                  "tank/services/promtail"
                   "tank/services/redis"
                   "tank/services/recyclarr"
                   "tank/services/searxng"
@@ -969,7 +976,7 @@
               assert manifest.schemaVersion == 1;
               assert manifest.summary.total >= 60;
               assert manifest.summary.classified
-                == 46 + builtins.length agentHostStateNames
+                == 45 + builtins.length agentHostStateNames
                 + builtins.length obsidianVaultStates;
               assert manifest.summary.byClass == {
                 critical = 10;
@@ -977,7 +984,9 @@
                 # retained Forge datasets of teslamate and go2rtc (ephemeral)
                 # and esphome and music-assistant (standard) were retired a
                 # week after their move to the k8s cluster.
-                ephemeral = 19;
+                # 18 since 2026-12-16: Promtail (removed in NixOS 26.11) gave
+                # way to Alloy, which keeps no dataset.
+                ephemeral = 18;
                 # 15 since 2026-08-17: lading gained a declared dataset. It
                 # had been running on the impermanence-rolled-back root with
                 # no dataset and no persistence entry, so its state was wiped
