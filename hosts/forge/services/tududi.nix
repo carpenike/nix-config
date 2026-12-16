@@ -26,7 +26,7 @@ in
         # before #1442. With a semver tag, Renovate's automerged minor/digest
         # updates stay on 1.x and 2.x arrives as an unmerged major PR. Moving
         # to 2.x needs the data migrated to PostgreSQL first.
-        image = "chrisvel/tududi:1.15.1@sha256:1f00811fd42729b28085268ac14cb2bb0f8690e5529e877523327db9b24eae72";
+        image = "chrisvel/tududi:2.1.7@sha256:4892ba739b1da656efefd3c1a4157d419aa4edcbcd4283ad4d9d350a1ceb703a";
 
         # Admin credentials
         adminEmail = "ryan@ryanholt.net";
