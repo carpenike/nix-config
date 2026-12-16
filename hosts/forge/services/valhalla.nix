@@ -101,7 +101,7 @@ in
   virtualisation.oci-containers.containers.${serviceName} = {
     # Upstream's latest channel currently has no equivalent release tag; pin
     # its content digest so Renovate can update it explicitly.
-    image = "ghcr.io/valhalla/valhalla-scripted:latest@sha256:30213ad8dee79b5548d69f9872926e834054a2ca56b4690c3410bdefc02e4328";
+    image = "ghcr.io/valhalla/valhalla-scripted:latest@sha256:ba5a8fc41140388fbeb7737313a69c774ab8c361a7a3d6b04e2afa2a3a69c5de";
     autoStart = true;
 
     environment = {
