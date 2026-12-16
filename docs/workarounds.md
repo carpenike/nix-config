@@ -17,6 +17,18 @@ When reviewing workarounds:
 
 ---
 
+## Paperless-ngx 2.20.15 bridge pin (NixOS 26.11)
+
+| Field | Value |
+| --- | --- |
+| **Added** | 2026-12-16 |
+| **Location** | `flake.nix` (`nixpkgs-paperless`), `hosts/forge/services/paperless.nix` (`services.paperless.package`, `PAPERLESS_AI_ENABLED`) |
+| **Affects** | Forge Paperless (web, scheduler, consumer, paperless-ai-taxonomy) |
+| **Reason** | NixOS 26.11 ships Paperless v3, which refuses to start on a database older than 2.20.15 (migration 1075). Forge was on 2.19.6 (migration 1074). The 26.11 module also reads the v3-only `tiktokenCacheDir` unless AI is disabled. |
+| **Workaround** | Run 2.20.15 from nixos-26.05 (rev 30b3644) once so it migrates to 1075, with `PAPERLESS_AI_ENABLED = false`. |
+| **Check** | After Paperless 2.20.15 is up and migrated, delete the input, the package override and the AI setting, then fix `PAPERLESS_OCR_MODE` (v3 drops `skip`; use `auto`). Snapshot `tank/services/paperless` and `tank/services/postgresql` first, since the v3 migration is one-way. |
+| **Upstream** | Paperless-ngx v3 upgrade notes |
+
 ## pinchflat permitted as insecure (NixOS 26.11)
 
 | Field | Value |

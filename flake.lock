@@ -447,6 +447,22 @@
         "type": "github"
       }
     },
+    "nixpkgs-paperless": {
+      "locked": {
+        "lastModified": 1797294582,
+        "narHash": "sha256-wh8Pnx5zmTkWtD1m51O4MbTtpV55y61KSLTyb7VQNjc=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "30b364446a7aa3aeffd1995c318a599063e6d541",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "30b364446a7aa3aeffd1995c318a599063e6d541",
+        "type": "github"
+      }
+    },
     "nixpkgs-pocket-id": {
       "locked": {
         "lastModified": 1792094642,
@@ -629,6 +645,7 @@
         "nixos-vscode-server": "nixos-vscode-server",
         "nixpkgs": "nixpkgs_3",
         "nixpkgs-mx-edge": "nixpkgs-mx-edge",
+        "nixpkgs-paperless": "nixpkgs-paperless",
         "nixpkgs-pocket-id": "nixpkgs-pocket-id",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "nixvim": "nixvim",
