@@ -31,7 +31,7 @@ mylib.mkContainerService {
     # Core service configuration. The container internally always runs on
     # port 3000; cfg.port is the external mapping.
     port = 3000;
-    image = "clusterzx/paperless-ai:3.0.9@sha256:2b65888163fd59716f1c8285b31c5bd0b30c9c3c192c42b516688e3887d4ba60";
+    image = "clusterzx/paperless-ai:4.11.0@sha256:f864b2e214fe2afa216fe249f6b90f8beb39536c5775be508048b9774dbfabce";
     operationalProfile = "productivity";
     displayName = "Paperless-AI";
     function = "document_tagging";
