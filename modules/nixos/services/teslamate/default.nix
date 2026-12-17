@@ -176,7 +176,7 @@ in
 
     image = mkOption {
       type = types.str;
-      default = "teslamate/teslamate:4.4.0@sha256:c85b3d447502683ed7bf12fb478e0dae9a985fe975ac22cccb64faeb4c4a5d31";
+      default = "teslamate/teslamate:4.5.0@sha256:a285b02171a789cf2af5075502d2ec9034b58a42db777a30ae86aef2d0c12af4";
       description = ''
         TeslaMate container image (pin to a specific tag or digest for reproducibility).
         Override this to track upstream releases and digests as needed.
