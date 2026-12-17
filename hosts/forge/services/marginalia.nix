@@ -69,6 +69,12 @@ let
   # `StateDirectory = "marginalia"`, which yields this path.
   stateDirName = "marginalia";
   dataDir = "/var/lib/${stateDirName}";
+  # DynamicUser keeps the real StateDirectory at /var/lib/private/<name>
+  # and makes /var/lib/<name> a symlink to it. The ZFS dataset has to be
+  # mounted at the private path: with it mounted at the public path,
+  # systemd tries to move the mountpoint into private/ on a fresh boot
+  # (root is rolled back) and fails with EBUSY (status 238/STATE_DIRECTORY).
+  storeDir = "/var/lib/private/${stateDirName}";
   dataset = "tank/services/${serviceName}";
 
   serviceEnabled = config.services.marginalia.enable or false;
@@ -124,7 +130,7 @@ in
       # RequiresMountsFor pulls in the matching .mount unit and waits for it
       # before ExecStart.
       systemd.services.marginalia.unitConfig.RequiresMountsFor = [
-        dataDir
+        storeDir
       ];
 
       # Same guard for the upstream maintenance oneshot template
@@ -133,7 +139,7 @@ in
       # DB, so a migrate/seed run before the ZFS dataset is mounted would hit
       # the identical fallback-path data-loss bug.
       systemd.services."marginalia-maintenance@".unitConfig.RequiresMountsFor = [
-        dataDir
+        storeDir
       ];
 
       # Same guard for the upstream auto-migrate oneshot
@@ -143,7 +149,7 @@ in
       # fresh deploy it could migrate onto the rpool fallback path before the
       # ZFS dataset mounts. Guard it like the other two units.
       systemd.services.marginalia-migrate.unitConfig.RequiresMountsFor = [
-        dataDir
+        storeDir
       ];
 
       # Caddy vhost — canonical hostname. Pure pass-through; the app does OIDC
@@ -174,7 +180,7 @@ in
       # DynamicUser. The ZFS mountpoint at /var/lib/marginalia only needs to
       # exist and be root-accessible for systemd to do the bind.
       modules.storage.datasets.services.${serviceName} = {
-        mountpoint = dataDir;
+        mountpoint = storeDir;
         recordsize = "16K"; # SQLite page-aligned writes
         compression = "zstd";
         properties = {
@@ -198,7 +204,7 @@ in
       modules.services.backup.restic.jobs.${serviceName} = {
         enable = true;
         repository = forgeDefaults.backup.repository;
-        paths = [ dataDir ];
+        paths = [ storeDir ];
         tags = [ serviceName "sqlite" "forge" ];
         frequency = "daily";
         useSnapshots = true;

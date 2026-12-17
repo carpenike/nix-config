@@ -136,6 +136,12 @@ let
   # `StateDirectory = "whiskey-whiskey-whiskey"`, which yields this path.
   stateDirName = "whiskey-whiskey-whiskey";
   dataDir = "/var/lib/${stateDirName}";
+  # DynamicUser keeps the real StateDirectory at /var/lib/private/<name>
+  # and makes /var/lib/<name> a symlink to it. The ZFS dataset has to be
+  # mounted at the private path: with it mounted at the public path,
+  # systemd tries to move the mountpoint into private/ on a fresh boot
+  # (root is rolled back) and fails with EBUSY (status 238/STATE_DIRECTORY).
+  storeDir = "/var/lib/private/${stateDirName}";
   dataset = "tank/services/${serviceName}";
 
   serviceEnabled = config.services.whiskey-whiskey-whiskey.enable or false;
@@ -282,7 +288,7 @@ in
       # this bug on 2026-05-13 → 2026-05-14.) RequiresMountsFor pulls in
       # the matching .mount unit and waits for it before ExecStart.
       systemd.services.whiskey-whiskey-whiskey.unitConfig.RequiresMountsFor = [
-        dataDir
+        storeDir
       ];
 
       # Same guard for the upstream maintenance oneshot template
@@ -291,7 +297,7 @@ in
       # DB, so a migrate/seed run before the ZFS dataset is mounted would hit
       # the identical fallback-path data-loss bug (2026-05-13 → 2026-05-14).
       systemd.services."whiskey-www-maintenance@".unitConfig.RequiresMountsFor = [
-        dataDir
+        storeDir
       ];
 
       # Caddy vhost — apex, canonical hostname. Pure pass-through; the app
@@ -421,7 +427,7 @@ in
       # accessible to root for systemd to do the bind. See the upstream
       # module's StateDirectoryMode = "0700" + DynamicUser = true.
       modules.storage.datasets.services.${serviceName} = {
-        mountpoint = dataDir;
+        mountpoint = storeDir;
         recordsize = "16K"; # SQLite page-aligned writes
         compression = "zstd";
         properties = {
@@ -445,7 +451,7 @@ in
       modules.services.backup.restic.jobs.${serviceName} = {
         enable = true;
         repository = forgeDefaults.backup.repository;
-        paths = [ dataDir ];
+        paths = [ storeDir ];
         tags = [ serviceName "sqlite" "forge" ];
         frequency = "daily";
         useSnapshots = true;

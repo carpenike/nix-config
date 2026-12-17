@@ -45,6 +45,17 @@ in
     }
 
     (lib.mkIf serviceEnabled {
+      # OIDC discovery goes to id.<domain> through Caddy at startup, and the
+      # service exits if that fails. On a cold boot it raced Caddy/Pocket ID
+      # (TLS "internal error") and hit its start limit, so start after them
+      # and keep retrying instead of giving up.
+      systemd.services.filebrowser-quantum = {
+        wants = [ "caddy.service" "pocket-id.service" ];
+        after = [ "caddy.service" "pocket-id.service" ];
+        unitConfig.StartLimitIntervalSec = lib.mkForce 0;
+        serviceConfig.RestartSec = lib.mkForce "15s";
+      };
+
       modules.services.gatus.contributions.filebrowser-quantum = {
         name = "Files";
         group = "Media";
