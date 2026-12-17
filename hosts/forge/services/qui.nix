@@ -90,8 +90,10 @@ in
         # qui needs filesystem access to create hardlinks for cross-seeded torrents
         # Mount /mnt/data as /data to match qBittorrent's internal paths
         extraVolumes = [
+          # /data covers both downloads and the media library (/data/media), so
+          # hardlinks stay on one filesystem. The old /mnt/media volume was a
+          # bare directory on forge's root, which the boot-time rollback removes.
           "/mnt/data:/data:rw" # qBittorrent downloads at /data/qb/downloads
-          "/mnt/media:/mnt/media:rw" # Media library for hardlink destination
         ];
 
         # Hairpin NAT workaround: container can't reach 10.20.0.30, so override DNS
