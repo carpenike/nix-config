@@ -8,26 +8,26 @@
 {
   cooklang-cli = {
     pname = "cooklang-cli";
-    version = "v0.38.1";
+    version = "v0.43.0";
     src = fetchFromGitHub {
       owner = "cooklang";
       repo = "CookCLI";
-      rev = "v0.38.1";
+      rev = "v0.43.0";
       fetchSubmodules = false;
-      sha256 = "sha256-XvEUpPrkgWxtBoInx6jM0gHF3igZcyf5ykR9Z3wQScc=";
+      sha256 = "sha256-WABCAsO9PTgqOZhJAvPdKj4+AZirzObHPpWQzTV1rLs=";
     };
   };
   cooklang-federation = {
     pname = "cooklang-federation";
-    version = "96a324a7356e3b54410f6f4902851891c3d6294a";
+    version = "6033f35db95e51450b470177250a29c657f070bc";
     src = fetchFromGitHub {
       owner = "cooklang";
       repo = "federation";
-      rev = "96a324a7356e3b54410f6f4902851891c3d6294a";
+      rev = "6033f35db95e51450b470177250a29c657f070bc";
       fetchSubmodules = false;
-      sha256 = "sha256-myNlgguYw/3gXbifFX1MbMGZ5kjkMSVCenMjmjHU+pU=";
+      sha256 = "sha256-1Bgng8mqBY6fDxrhLylfQlLY+JAvH8Uk1XK+HTtb6Gs=";
     };
-    date = "2026-10-15";
+    date = "2026-12-18";
   };
   shcopy = {
     pname = "shcopy";
@@ -66,13 +66,13 @@
   };
   usage-cli = {
     pname = "usage-cli";
-    version = "v7.1.1";
+    version = "v7.6.1";
     src = fetchFromGitHub {
       owner = "jdx";
       repo = "usage";
-      rev = "v7.1.1";
+      rev = "v7.6.1";
       fetchSubmodules = false;
-      sha256 = "sha256-6Ita8bVsBotKQFXXXoXx07GziUlq5hEqU5xF6mshNGM=";
+      sha256 = "sha256-DvrkyYNqOyGWtJ+FJohZX2TK571jKnNZciyT34Xzzuk=";
     };
   };
 }
