@@ -27,9 +27,9 @@
     # Since the fleet moved to 26.11 both point at the same release branch.
     nixpkgs-mx-edge.url = "github:NixOS/nixpkgs/nixos-26.11";
 
-    # Actual Budget 26.7 compatibility pin. Keep independent from the moving
-    # unstable input until nixos-25.11 provides Actual >= 26.7.0.
-    actual-nixpkgs.url = "github:NixOS/nixpkgs/e2587caef70cea85dd97d7daab492899902dbf5d";
+    # Actual Budget 26.12 compatibility pin (nixos-26.11). Keep independent
+    # from the shared input: the server and its API clients move together.
+    actual-nixpkgs.url = "github:NixOS/nixpkgs/1fbe61b5b2777efca71359c92e61e1a638760997";
 
     # nixos-hardware - does not have a nixpkgs input, pure module flake
     hardware = {

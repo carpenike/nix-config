@@ -28,12 +28,14 @@ in
     {
       modules.services.actual = {
         enable = true;
-        # WORKAROUND (2026-07-30): Pin 26.7 because 26.7 API clients upgraded
-        # the budget schema, which the stable 26.6 web client cannot open.
+        # WORKAROUND (2026-07-30, moved to 26.12 on 2026-12-22): pin the server
+        # so it and its API clients (the homelab-mcp sidecar and finances'
+        # tools/actual-mcp) change version together. A budget migrated by a
+        # newer client does not open in an older one.
         # Affects: Actual Budget web UI and API client compatibility
         # Upstream: https://github.com/actualbudget/actual/pull/8026
-        # Check: Return to pkgs.actual-server when nixos-25.11 provides Actual
-        # >= 26.7.0. See docs/workarounds.md.
+        # Check: Return to pkgs.actual-server when the shared nixpkgs lock
+        # provides Actual >= 26.12.0. See docs/workarounds.md.
         package = inputs.actual-nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system}.actual-server;
         port = port;
 

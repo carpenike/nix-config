@@ -68,17 +68,17 @@ left behind.)
 
 ## Pinned Flake Inputs
 
-### Actual Budget - 26.7 Schema Compatibility Pin
+### Actual Budget - 26.12 Schema Compatibility Pin
 
 | Field | Value |
 | --- | --- |
 | **Added** | 2026-07-30 |
 | **Location** | `flake.nix` (`inputs.actual-nixpkgs`) and `hosts/forge/services/actual.nix` |
 | **Affects** | Actual Budget web UI, sync server, and API client compatibility on Forge |
-| **Reason** | API clients running 26.7 upgraded the budget database schema. The stable nixos-25.11 package remains on 26.6.0, whose web client cannot open that newer schema. A floating `pkgs.unstable.actual-server` would silently advance again when weekly lock maintenance picks up 26.8. |
-| **Workaround** | Source only `actual-server` from immutable nixpkgs revision `e2587caef70cea85dd97d7daab492899902dbf5d`, which packages Actual 26.7.0. The normal stable and unstable nixpkgs inputs continue updating independently. |
+| **Reason** | API clients running 26.7 upgraded the budget database schema. The stable package was then 26.6.0, whose web client cannot open that newer schema. On 2026-12-22 the pin moved to 26.12.0 together with the API clients. The shared lock provided 26.9.0 then, and a floating package would move the server without them. |
+| **Workaround** | Source only `actual-server` from immutable nixpkgs revision `1fbe61b5b2777efca71359c92e61e1a638760997` (nixos-26.11), which packages Actual 26.12.0. The normal stable and unstable nixpkgs inputs continue updating independently. |
 | **Validation** | Evaluate `services.actual.package.version`, build Forge, then verify the live server version, dual authentication inventory, SQLite integrity, and budget loading through the web UI. |
-| **Check** | Return to `pkgs.actual-server` and remove `actual-nixpkgs` when the pinned nixos-25.11 channel provides Actual >= 26.7.0. Do not move this pin to 26.8 without first confirming all API clients and the web server will upgrade together. |
+| **Check** | Return to `pkgs.actual-server` and remove `actual-nixpkgs` when the shared nixpkgs lock provides Actual >= 26.12.0. Do not move this pin without first confirming all API clients and the web server will upgrade together. |
 | **Upstream** | [Actual #8026](https://github.com/actualbudget/actual/pull/8026) improves the schema-skew error, but compatible server/client versions are still required. |
 | **Impact** | Without the pin, the web UI is unable to open a budget after a newer API client migrates its schema; with a floating unstable package, future weekly updates can recreate the same skew in the opposite direction. |
 
