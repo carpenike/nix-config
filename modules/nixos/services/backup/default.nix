@@ -482,10 +482,12 @@ in
               Environment = [
                 "RESTIC_REPOSITORY=${repoConfig.url}"
                 "RESTIC_PASSWORD_FILE=${repoConfig.passwordFile}"
+                # restic-backup has no writable home, so restic needs an explicit cache path
+                "RESTIC_CACHE_DIR=${cfg.performance.cacheDir}"
               ];
               EnvironmentFile = lib.mkIf (repoConfig.environmentFile != null) repoConfig.environmentFile;
-            } // lib.optionalAttrs (repoConfig.type == "local") {
-              ReadWritePaths = [ repoConfig.url ];
+              ReadWritePaths = [ cfg.performance.cacheDir ]
+                ++ lib.optional (repoConfig.type == "local") repoConfig.url;
             };
 
             script = ''
