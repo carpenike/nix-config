@@ -18,7 +18,8 @@ in
 
     extraArgs = lib.mkOption {
       type = lib.types.listOf lib.types.str;
-      default = [ "--disable-plugin" "docker" ];
+      # Glances 4 renamed the "docker" plugin to "containers"; Glances 5 exits on unknown names.
+      default = [ "--disable-plugin" "containers" ];
       description = "Extra command-line arguments for the glances command";
     };
 

@@ -39,7 +39,7 @@ in
           baseWidget = {
             type = "glances";
             url = "http://localhost:61208";
-            version = 4;
+            version = 5; # Glances 5 only serves /api/5
           };
         in
         {
@@ -85,7 +85,7 @@ in
             name = "GPU Usage";
             icon = "mdi-expansion-card";
             href = glancesUrl;
-            widget = baseWidget // { metric = "gpu:0"; };
+            widget = baseWidget // { metric = "gpu:intel0"; };
           };
 
           # Root filesystem usage

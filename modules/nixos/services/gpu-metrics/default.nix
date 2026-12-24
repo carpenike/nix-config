@@ -50,13 +50,16 @@ let
           exit 1
         fi
 
-        # Use timeout command instead of background + sleep + kill for safer process management
-        # timeout exits with 124 if command times out (expected behavior)
-        if ! timeout 3s /run/wrappers/bin/intel_gpu_top -d "drm:/dev/dri/$INTEL_CARD" -J -s 1000 -o - > "$TMPOUT" 2>&1; then
+        # Ask for exactly two samples so intel_gpu_top exits by itself and closes the
+        # JSON array. The first sample covers only a few milliseconds; the second covers
+        # the full period. timeout is only a guard against a hang.
+        TMPERR=$(mktemp)
+        trap 'rm -f "$TMPOUT" "$TMPERR"' EXIT
+        if ! timeout 10s /run/wrappers/bin/intel_gpu_top -d "drm:/dev/dri/$INTEL_CARD" -J -s 1000 -n 2 -o - > "$TMPOUT" 2> "$TMPERR"; then
           # Only fail if no output was produced (empty file)
           if [ ! -s "$TMPOUT" ]; then
             echo "gpu-metrics-exporter: intel_gpu_top failed or produced no output" >&2
-            cat "$TMPOUT" >&2
+            cat "$TMPERR" >&2
             cat > "$TMP_FILE" <<EOF
     # HELP gpu_metrics_error Error flag for GPU metrics collection (1=error)
     # TYPE gpu_metrics_error gauge
@@ -67,14 +70,10 @@ let
           fi
         fi
 
-        # Extract the last complete JSON object
-        # When killed, intel_gpu_top outputs incomplete JSON: [ { ... } { ... }
-        # (missing closing ] and commas between objects)
-        # Strategy: Skip first line (the '['), then use jq to slurp and get last object
-        # tail -n +2 skips the opening bracket, jq -s slurps the stream into an array
-        if ! JSON_OUTPUT=$(tail -n +2 "$TMPOUT" | jq -es '.[-1]'); then
+        # Take the last sample from the JSON array
+        if ! JSON_OUTPUT=$(jq -e '.[-1]' "$TMPOUT"); then
           echo "gpu-metrics-exporter: intel_gpu_top failed or produced no JSON output" >&2
-          cat "$TMPOUT" >&2
+          cat "$TMPERR" "$TMPOUT" >&2
 
           # Write error metric and exit non-zero
           cat > "$TMP_FILE" <<EOF
