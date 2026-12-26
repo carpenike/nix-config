@@ -26,7 +26,7 @@ buildGoModule (finalAttrs: {
 
   sourceRoot = "${finalAttrs.src.name}/backend";
 
-  vendorHash = lib.fakeHash;
+  vendorHash = "sha256-48uJT2wPJ+X2hfMjYcRc60HIR9sS9tafnPw0WO5vdgA=";
 
   subPackages = [ "cmd" ];
 
