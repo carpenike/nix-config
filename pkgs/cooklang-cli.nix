@@ -15,7 +15,7 @@ let
     pname = "cooklang-frontend-assets";
     inherit (src) version;
     inherit (src) src;
-    npmDepsHash = "sha256-zAtFsSpJFdthb0E8FLVRGWzGcReDsZxZF+NvHZ+wcY4=";
+    npmDepsHash = "sha256-V6+5I3aFI3ZX9vwoIjmpIYoypm3345EaDBXhtDZkp18=";
 
     # Two build scripts, so npmBuildScript (singular) does not fit.
     buildPhase = ''
@@ -38,7 +38,7 @@ rustPlatform.buildRustPackage {
   inherit (src) version;
   inherit (src) src;
 
-  cargoHash = "sha256-gbJo6qzj2c3tzZuEjP8/XxJQjbZrYbjZAWIkqfpwhiM=";
+  cargoHash = "sha256-iTYZuxdcfgoh59MmWSTsllUzllASqjqyXtWZFPpWsKs=";
 
   nativeBuildInputs = [ pkgs.perl ];
   # cooklang-sync-client links the system libsqlite3 (-lsqlite3). On 25.11 it

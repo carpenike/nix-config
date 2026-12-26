@@ -13,16 +13,16 @@
             "name": null,
             "owner": "cooklang",
             "repo": "CookCLI",
-            "rev": "v0.38.1",
-            "sha256": "sha256-XvEUpPrkgWxtBoInx6jM0gHF3igZcyf5ykR9Z3wQScc=",
+            "rev": "v0.43.1",
+            "sha256": "sha256-5BMUbCisNV8JL8WEbHwa2tFP8hnEeAQDz3xVWEn3jFE=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "v0.38.1"
+        "version": "v0.43.1"
     },
     "cooklang-federation": {
         "cargoLock": null,
-        "date": "2026-10-15",
+        "date": "2026-12-26",
         "extract": null,
         "name": "cooklang-federation",
         "passthru": null,
@@ -34,12 +34,12 @@
             "name": null,
             "owner": "cooklang",
             "repo": "federation",
-            "rev": "96a324a7356e3b54410f6f4902851891c3d6294a",
-            "sha256": "sha256-myNlgguYw/3gXbifFX1MbMGZ5kjkMSVCenMjmjHU+pU=",
+            "rev": "f5b4060bc7d8c0ee207967a50bf72355bcfc0c0f",
+            "sha256": "sha256-1V4GMVnDAy7S9222YJk8It0cOfJl6srFXsP1ugYkmBw=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "96a324a7356e3b54410f6f4902851891c3d6294a"
+        "version": "f5b4060bc7d8c0ee207967a50bf72355bcfc0c0f"
     },
     "shcopy": {
         "cargoLock": null,
@@ -118,11 +118,11 @@
             "name": null,
             "owner": "jdx",
             "repo": "usage",
-            "rev": "v7.1.1",
-            "sha256": "sha256-6Ita8bVsBotKQFXXXoXx07GziUlq5hEqU5xF6mshNGM=",
+            "rev": "v7.7.0",
+            "sha256": "sha256-wP9cReN5sx12xZK6pry6ux3OI57cwKfp0H/UhvCBK8s=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "v7.1.1"
+        "version": "v7.7.0"
     }
 }
