@@ -77,7 +77,7 @@ buildGoModule (finalAttrs: {
       inherit (finalAttrs) pname version src;
       pnpm = pnpm_12;
       fetcherVersion = 5;
-      hash = lib.fakeHash;
+      hash = "sha256-apIcEmieWVUK64DyeubT+OrVf2J4rbnVO/uVqPoZUYE=";
     };
 
     env.BUILD_OUTPUT_PATH = "dist";
