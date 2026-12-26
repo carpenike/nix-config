@@ -18,6 +18,12 @@
 
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable"; # also see 'unstable-packages' overlay at 'overlays/default.nix"
+    # Pocket ID 3.x builds from pkgs/pocket-id/package.nix against this
+    # nixos-unstable rev: v3.4.0 needs Go >= 1.27.5 and pnpm 12, which the
+    # main nixpkgs-unstable lock (Go 1.27.4) lacks. Drop the input and the
+    # pocket-id override in overlays/default.nix once nixos-unstable ships
+    # pocket-id >= 3.4.0 in the main lock.
+    nixpkgs-pocket-id.url = "github:NixOS/nixpkgs/cdaea047fcab9e534ffff5011e32872ec500665d";
     # mx-edge, the internet-facing mail relay, runs the newest NixOS release
     # on its own input instead of the release the rest of the fleet shares.
     # Since the fleet moved to 26.11 both point at the same release branch.

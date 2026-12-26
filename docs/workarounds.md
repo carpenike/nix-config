@@ -388,9 +388,9 @@ Services using `pkgs.unstable.*` instead of stable packages:
 
 | Field | Value |
 |-------|-------|
-| **Location** | `hosts/forge/services/pocketid.nix` |
-| **Reason** | New package, not in stable yet |
-| **Check** | When package lands in stable nixpkgs |
+| **Location** | `hosts/forge/services/pocketid.nix`, `pkgs/pocket-id/package.nix`, `overlays/default.nix` (`pocket-id`), flake input `nixpkgs-pocket-id` |
+| **Reason** | Pocket ID 3.4.0 is packaged locally (nixpkgs had 3.3.0) and built against a newer nixos-unstable rev, because 3.4.0 needs Go >= 1.27.5 and pnpm 12 |
+| **Check** | When the main `nixpkgs-unstable` lock ships pocket-id >= 3.4.0: drop the overlay entry, the package file and the input |
 
 ### zfs_unstable
 

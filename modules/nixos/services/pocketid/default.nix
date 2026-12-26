@@ -52,10 +52,19 @@ let
       // lib.optionalAttrs (cfg.smtp.username != null) { SMTP_USER = cfg.smtp.username; }
       // lib.optionalAttrs (cfg.smtp.passwordFile != null) { SMTP_PASSWORD_FILE = cfg.smtp.passwordFile; }
       // {
+        # Pocket ID 3.x sends no email unless SMTP_ENABLED is set; 2.x sent
+        # whenever a server was configured and ignores this variable.
+        SMTP_ENABLED = "true";
+        # 3.x replaced EMAIL_ONE_TIME_ACCESS_AS_UNAUTHENTICATED_ENABLED with
+        # EMAIL_LOGIN_CODES (disabled | enabled | optIn).
+        EMAIL_LOGIN_CODES = if cfg.smtp.allowUnauthenticatedOneTimeCodes then "enabled" else "disabled";
+        # The next three are 2.x settings. 3.x moved login notifications and
+        # API key expiry mails to per-user preferences, and its upgrade tool
+        # reads these once to seed every existing user's preferences, so they
+        # stay until the 3.x upgrade has run.
         EMAIL_LOGIN_NOTIFICATION_ENABLED = boolToString cfg.smtp.sendLoginNotifications;
         EMAIL_ONE_TIME_ACCESS_AS_ADMIN_ENABLED = boolToString cfg.smtp.sendAdminOneTimeCodes;
         EMAIL_API_KEY_EXPIRATION_ENABLED = boolToString cfg.smtp.sendApiKeyExpiry;
-        EMAIL_ONE_TIME_ACCESS_AS_UNAUTHENTICATED_ENABLED = boolToString cfg.smtp.allowUnauthenticatedOneTimeCodes;
       }
     else
       { };
