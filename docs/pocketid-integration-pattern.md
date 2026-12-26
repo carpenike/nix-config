@@ -31,9 +31,11 @@ modules.services.pocketid = {
   enable = true;
   domain = "id.${config.networking.domain}";
   smtp = {
-    host = "smtp.mailgun.org";
-    port = 587;
-    username = "pocketid@holthome.net";
+    host = "mx.holthome.net";
+    port = 465;
+    tlsMode = "tls";
+    fromAddress = "auth@holthome.net";
+    username = "auth@holthome.net";
     passwordFile = config.sops.secrets."pocketid/smtp_password".path;
   };
 };
