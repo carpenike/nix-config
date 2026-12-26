@@ -45,7 +45,7 @@ mylib.mkContainerService {
 
   spec = {
     port = 7474;
-    image = "ghcr.io/autobrr/autobrr:v1.92.0@sha256:31e3bddf14c9e9ade98610b3f105626dbc67e99b9574e03f3c3866dac01f5fb4";
+    image = "ghcr.io/autobrr/autobrr:v1.94.0@sha256:f2349a4f6065a77123495195e1b6f4055817488f846b0515a749c5d2d5ead0a4";
 
     operationalProfile = "downloads";
     displayName = "Autobrr";
