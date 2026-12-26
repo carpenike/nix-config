@@ -52,8 +52,13 @@ in
           caddySecurity = forgeDefaults.caddySecurity.mediaWithApiBypass;
         };
 
-        # Enable backups
-        backup = forgeDefaults.backup;
+        # Enable crash-consistent backups from a read-only ZFS snapshot.
+        # Bazarr 1.6.3+ writes its own backup zips with mode 0600, so the
+        # snapshot job's read capability is also needed to include them.
+        backup = forgeDefaults.backup // {
+          useSnapshots = true;
+          zfsDataset = "tank/services/bazarr";
+        };
 
         # Enable failure notifications
         notifications.enable = true;
