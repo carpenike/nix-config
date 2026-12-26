@@ -153,6 +153,14 @@ in
         # Overlays of unstable packages are declared here
         # NOTE: Temporary workarounds should be documented in docs/workarounds.md
         (_final: prev: {
+          # PIN: Pocket ID 3.4.0, packaged in pkgs/pocket-id/package.nix and
+          # built with the nixpkgs-pocket-id toolchain (see flake.nix).
+          # Remove once nixpkgs-unstable carries pocket-id >= 3.4.0.
+          pocket-id = (import inputs.nixpkgs-pocket-id {
+            inherit (prev.stdenv.hostPlatform) system;
+          }).callPackage ../pkgs/pocket-id/package.nix
+            { };
+
           # WORKAROUND: kubectl-node-shell platform restrictions
           # Removes platform meta to allow installation on all systems
           kubectl-node-shell = prev.kubectl-node-shell.overrideAttrs (_: prevAttrs: {

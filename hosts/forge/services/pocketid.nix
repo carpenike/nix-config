@@ -139,7 +139,19 @@ in
           # front of the household's other services rather than as a WWII
           # skin. Per-client logos already carry whatever brand each app
           # needs — Whiskey is the only client that sets one today.
-          ACCENT_COLOR = "#4a4d2a";
+          #
+          # Pocket ID 3.x replaced ACCENT_COLOR with the APPEARANCE JSON
+          # object; its `primary` field is the accent colour (frontend
+          # appearance.svelte.ts). Unset fields keep Pocket ID's defaults.
+          APPEARANCE = builtins.toJSON { primary = "#4a4d2a"; };
+
+          # Branding images, served straight from the store. Pocket ID 3.1+
+          # reads these paths on start and locks the images in the admin UI,
+          # so the store copy always wins and nothing lives in service state.
+          LOGO_LIGHT_PATH = "${pocketIdBranding}/logo.svg";
+          LOGO_DARK_PATH = "${pocketIdBranding}/logo.svg";
+          FAVICON_PATH = "${pocketIdBranding}/favicon.ico";
+          BACKGROUND_IMAGE_PATH = "${pocketIdBranding}/background.webp";
           # Client ID Metadata Documents (CIMD), required for the Claude mobile
           # connector to reach whiskeywhiskeywhiskey.org/api/mcp. An EMPTY
           # allowlist (the default) disables metadata-document clients and makes
@@ -210,7 +222,15 @@ in
           # (UI_CONFIG_DISABLED above): the API and the admin UI both
           # refuse config writes, so this env var is the only way to set
           # it. See network-config docs/pocketid-site-holthome.md.
-          EMAIL_ONE_TIME_ACCESS_AS_UNAUTHENTICATED_ENABLED = true;
+          #
+          # Pocket ID 3.x setting (replaces 2.x's
+          # EMAIL_ONE_TIME_ACCESS_AS_UNAUTHENTICATED_ENABLED). "enabled"
+          # rather than "optIn": crew members must not have to find a
+          # preference before their first emailed link works. 3.4 sends a
+          # confirmation mail instead of a code to an unconfirmed address.
+          # Admins stay excluded (EMAIL_LOGIN_CODES_FOR_ADMINS defaults to
+          # false), so an inbox alone can't sign in as an admin.
+          EMAIL_LOGIN_CODES = "enabled";
 
           FILE_BACKEND = "filesystem"; # Required to be "filesystem", "database", or "s3" in v1.16.0+
           UPLOAD_PATH = "${dataDir}/uploads";
@@ -272,27 +292,6 @@ in
       };
 
     }
-
-    (lib.mkIf serviceEnabled {
-      # Stamp the branding images into place on every start, so the store
-      # copy always wins. Pocket ID serves these straight off disk, so a
-      # plain file install is the whole mechanism — no API call, no
-      # restart-order dependency, and nothing to redo after a restore.
-      #
-      # Safe under the unit's sandbox: ProtectSystem=strict with
-      # ReadWritePaths=[dataDir], and uploads/ lives inside dataDir. Runs
-      # as the pocket-id user, which already owns the tree.
-      #
-      # NOTE the filenames are load-bearing — Pocket ID looks each image up
-      # by exact name and extension (background.webp, logo.svg,
-      # favicon.ico). Changing a format means changing the name too.
-      systemd.services.pocket-id.preStart = ''
-        images=${dataDir}/uploads/application-images
-        install -D -m 0644 ${pocketIdBranding}/background.webp "$images/background.webp"
-        install -D -m 0644 ${pocketIdBranding}/logo.svg        "$images/logo.svg"
-        install -D -m 0644 ${pocketIdBranding}/favicon.ico     "$images/favicon.ico"
-      '';
-    })
 
     (lib.mkIf serviceEnabled {
       modules.storage.datasets.services.pocketid.protection = {
