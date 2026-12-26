@@ -28,11 +28,13 @@ let
     datasetName = "pocketid";
   };
 
-  sqlitePath = if cfg.database.sqlite.path != null then cfg.database.sqlite.path else "${cfg.dataDir}/db.sqlite3";
+  # Pocket ID 3.x takes the FOLDER of its SQLite files and names them itself
+  # (pocket-id.db, francis.db). It refuses to start when given a file path.
+  sqliteFolder = if cfg.database.sqlite.folder != null then cfg.database.sqlite.folder else cfg.dataDir;
 
   computedDbConnectionString =
     if cfg.database.customConnectionString != null then cfg.database.customConnectionString
-    else if cfg.database.backend == "sqlite" then "file:${sqlitePath}"
+    else if cfg.database.backend == "sqlite" then "file:${sqliteFolder}"
     else cfg.database.postgresql.connectionString;
 
   metricsEnabled = cfg.metrics != null && cfg.metrics.enable;
@@ -175,10 +177,10 @@ in
       };
 
       sqlite = {
-        path = mkOption {
+        folder = mkOption {
           type = types.nullOr types.path;
           default = null;
-          description = "Override SQLite database path. Defaults to <dataDir>/db.sqlite3 when null.";
+          description = "Folder of the SQLite databases (Pocket ID 3.x keeps pocket-id.db there). Defaults to dataDir when null.";
         };
       };
 
@@ -414,6 +416,20 @@ in
         unitConfig = {
           RequiresMountsFor = [ cfg.dataDir ];
         };
+        # 2.x kept its database in db.sqlite3; 3.x only opens pocket-id.db and
+        # would start an EMPTY installation next to the old file. Rename it on
+        # start, which also covers restoring a 2.x backup. The WAL moves first:
+        # it holds committed data and must match the database's name. The -shm
+        # index is rebuilt from the WAL.
+        preStart = mkIf (cfg.database.backend == "sqlite" && cfg.database.customConnectionString == null) ''
+          old=${sqliteFolder}/db.sqlite3
+          new=${sqliteFolder}/pocket-id.db
+          if [ -e "$old" ] && [ ! -e "$new" ]; then
+            if [ -e "$old-wal" ]; then mv "$old-wal" "$new-wal"; fi
+            rm -f "$old-shm"
+            mv "$old" "$new"
+          fi
+        '';
         serviceConfig = {
           Type = "simple";
           ExecStart = lib.mkForce "${cfg.package}/bin/pocket-id";
