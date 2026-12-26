@@ -275,14 +275,21 @@ in
 
         preseed = forgeDefaults.mkPreseed [ "syncoid" "local" ];
 
+        # Sent through the cluster's Stalwart (k8s-gitops docs/apps/mail.md),
+        # which signs the mail and relays it out through SMTP2GO. The login is
+        # an app password on the Stalwart account auth@holthome.net, so it is
+        # checked without Pocket ID and the two do not need each other to
+        # start. With the cluster down, only email stops; passkeys still work.
+        # Stalwart refuses a fromAddress that is not the account's own, and
+        # the certificate covers mx.holthome.net only.
         smtp = {
           enable = true;
-          host = "smtp.mailgun.org";
-          port = 587;
+          host = "mx.holthome.net";
+          port = 465;
           fromAddress = "auth@holthome.net";
           username = "auth@holthome.net";
           passwordFile = config.sops.secrets."pocketid/smtp_password".path;
-          tlsMode = "starttls";
+          tlsMode = "tls";
           skipCertVerify = false;
           sendLoginNotifications = true;
           sendAdminOneTimeCodes = true;
