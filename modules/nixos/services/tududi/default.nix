@@ -20,7 +20,7 @@ mylib.mkContainerService {
   spec = {
     port = 3005;
     containerPort = 3002;
-    image = "chrisvel/tududi:1.15.1@sha256:2b15d6b8ce51c61253cc9b588fa19abce6ce939565ff9683ffd56a1ab251b015";
+    image = "chrisvel/tududi:2.2.1@sha256:30abbe9af9bede717dfbcd724943b80544a752b806d24d50e64350d1e5ff8d6d";
     operationalProfile = "productivity";
 
     displayName = "Tududi";
