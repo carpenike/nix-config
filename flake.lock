@@ -62,11 +62,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1784287994,
-        "narHash": "sha256-y303tC5BNdgkSbNHmFtsEvnN6jeh3neQ9xI0ZyquQTY=",
+        "lastModified": 1798821097,
+        "narHash": "sha256-5tkT48O5zYgejx/iZNzYql6B0FQejE4vD6ynF7/NSms=",
         "owner": "carpenike",
         "repo": "coachiq",
-        "rev": "ba3c245e1dd120c13eb98f1fff436e0d68b51841",
+        "rev": "2848dc7e4a61386fb591993be44a12fda74c3076",
         "type": "github"
       },
       "original": {
@@ -741,11 +741,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796308231,
-        "narHash": "sha256-SOkrp11JiXU46THi+BybbMxEiXvq101zEEDvsUms6D8=",
+        "lastModified": 1798824243,
+        "narHash": "sha256-bROuzuwFziGV8moz4Y2lXf+ErGacr8OIaYpsfRt0Edo=",
         "owner": "carpenike",
         "repo": "whiskey-whiskey-whiskey",
-        "rev": "5a8f4a6fe2bd06b58b4d590112d44fce8a9dcd36",
+        "rev": "612c912f4dd949c1c7f62c4b82366c0218763752",
         "type": "github"
       },
       "original": {

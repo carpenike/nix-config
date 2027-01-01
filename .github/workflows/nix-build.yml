@@ -90,6 +90,10 @@ jobs:
       lock_changed: ${{ steps.filter.outputs.lock }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          # The app-bump check below compares the PR's merge commit with its
+          # first parent, the base branch.
+          fetch-depth: 2
 
       - uses: dorny/paths-filter@v4
         id: filter
@@ -135,6 +139,19 @@ jobs:
             nas-1:
               - 'hosts/nas-1/**'
 
+      # A bump of only Forge's app inputs cannot change nixpi's closure, so
+      # nixpi is left out of the matrix for it. Otherwise a broken nixpi build
+      # holds up every app deploy to Forge. Forge, luna, the other light hosts
+      # and flake-check still gate the bump.
+      - name: Check for a Forge-only app bump
+        id: app-bump
+        if: ${{ github.event_name == 'pull_request' && steps.filter.outputs.lock == 'true' }}
+        run: |
+          scripts/test-app-only-lock-bump.sh
+          result=$(scripts/app-only-lock-bump.sh HEAD^1 HEAD)
+          echo "Forge-only app bump: $result"
+          echo "app_only=$result" >> "$GITHUB_OUTPUT"
+
       - name: Build matrix from changed paths
         id: set-matrix
         env:
@@ -146,6 +163,7 @@ jobs:
           NIXPI: ${{ steps.filter.outputs.nixpi }}
           NAS_0: ${{ steps.filter.outputs.nas-0 }}
           NAS_1: ${{ steps.filter.outputs.nas-1 }}
+          APP_ONLY: ${{ steps.app-bump.outputs.app_only }}
         run: |
           # Only LIGHT hosts go in the per-PR build matrix.
           # forge and luna are heavy and validated separately - see header
@@ -159,7 +177,7 @@ jobs:
 
           [[ "$GLOBAL" == "true" || "$RYDEV" == "true" ]] && add_system "rydev" "ubuntu-24.04-arm"
           [[ "$GLOBAL" == "true" || "$NIXOS_BOOTSTRAP" == "true" ]] && add_system "nixos-bootstrap" "ubuntu-latest"
-          [[ "$GLOBAL" == "true" || "$NIXPI" == "true" ]] && add_system "nixpi" "ubuntu-24.04-arm"
+          [[ "$APP_ONLY" != "true" ]] && [[ "$GLOBAL" == "true" || "$NIXPI" == "true" ]] && add_system "nixpi" "ubuntu-24.04-arm"
           [[ "$GLOBAL" == "true" || "$NAS_0" == "true" ]] && add_system "nas-0" "ubuntu-latest"
           [[ "$GLOBAL" == "true" || "$NAS_1" == "true" ]] && add_system "nas-1" "ubuntu-latest"
 
