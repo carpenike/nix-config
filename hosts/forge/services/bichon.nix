@@ -35,7 +35,7 @@ in
         enable = true;
         dataDir = dataDir;
         # renovate: depName=rustmailer/bichon datasource=docker
-        image = "rustmailer/bichon:2.2.0@sha256:ffa31d3225e084d2859d24b644fdf9b7931fd6e99f037f7abd20d1bd15a0556a";
+        image = "rustmailer/bichon:2.5.1@sha256:9e2f46ffbd693912398ff223195ad8139a8f61ba65b0d1396bedee0a115ab5e0";
         publicUrl = "https://${serviceDomain}";
         encryptPasswordFile = config.sops.secrets."bichon/encrypt-password".path;
 
