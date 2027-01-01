@@ -11,7 +11,7 @@ in
 
         # Use home-operations container image (version 4.5.5)
         # Pinned with SHA256 digest for immutability
-        image = "ghcr.io/home-operations/sabnzbd:5.2.0@sha256:1994bfa20c4caa21f37fecc4c8f0939db98ee6d6863b2c9505f92bded022f986";
+        image = "ghcr.io/home-operations/sabnzbd:5.2.0@sha256:ad31f86a7bcbdb6503ccef8e1df94b02271106de9d857de4ce9f303f3a46b810";
 
         # Override default port (8081 already in use on this host)
         port = 8082;
