@@ -125,8 +125,11 @@ jobs:
               - 'hosts/forge/**'
             nixos-bootstrap:
               - 'hosts/nixos-bootstrap/**'
+            # This workflow carries nixpi-only build steps, so a change to it
+            # has to prove that nixpi still builds.
             nixpi:
               - 'hosts/nixpi/**'
+              - '.github/workflows/nix-build.yml'
             nas-0:
               - 'hosts/nas-0/**'
             nas-1:
@@ -229,12 +232,30 @@ jobs:
           remove_dotnet: true
           remove_haskell: true
           remove_tool_cache: true
-          remove_swap: true
+          # Big compiles need the headroom, so keep any swap the image has.
+          remove_swap: false
           remove_packages: "azure-cli google-cloud-cli microsoft-edge-stable google-chrome-stable firefox postgresql* temurin-* *llvm* mysql* dotnet-sdk-*"
           remove_packages_one_command: true
           remove_folders: "/usr/share/swift /usr/share/miniconda /usr/share/az* /usr/local/lib/node_modules /usr/local/share/chromium /usr/local/share/powershell /usr/local/julia /usr/local/aws-cli /usr/local/aws-sam-cli /usr/share/gradle /usr/lib/jvm /home/runner/.rust /usr/local/.ghcup"
           rm_cmd: "rmz"
-          rmz_version: "3.1.1"
+          # Must be a version the action ships a checksum for. With any other
+          # version it skips the whole cleanup and still reports success.
+          rmz_version: "3.2.1"
+
+      # nixpi compiles its kernel and a large Python set when Cachix is cold.
+      # The arm runner was shut down partway through those builds.
+      - name: Add swap for nixpi
+        if: matrix.system == 'nixpi'
+        run: |
+          sudo fallocate -l 8G /swapfile-nixpi
+          sudo chmod 600 /swapfile-nixpi
+          sudo mkswap /swapfile-nixpi
+          sudo swapon /swapfile-nixpi
+
+      - name: Show memory and disk
+        run: |
+          free -h
+          df -h /
 
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -261,10 +282,34 @@ jobs:
           authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
 
       - name: Build ${{ matrix.system }} system
+        env:
+          # One package at a time on nixpi, so that big compiles don't compete
+          # for the runner. Each build still uses every core.
+          NIX_MAX_JOBS: ${{ matrix.system == 'nixpi' && '1' || 'auto' }}
         run: |
           set -o pipefail
+
+          # If the runner dies, the last of these lines shows what ran out.
+          while sleep 60; do
+            echo "[resources] $(free -m | awk '/^Mem/{m=$7} /^Swap/{s=$3} END{print "mem_available=" m "M swap_used=" s "M"}') disk_free=$(df -h --output=avail / | tail -1 | tr -d ' ')"
+          done &
+          sampler=$!
+          trap 'kill "$sampler"' EXIT
+
+          # nixpi's kernel comes from nixos-hardware, so cache.nixos.org has no
+          # build of it. Building it first gets it into Cachix even when a
+          # later package fails.
+          if [[ "${{ matrix.system }}" == "nixpi" ]]; then
+            nix build --no-link \
+              .#nixosConfigurations.nixpi.config.system.build.kernel \
+              --max-jobs 1 \
+              --fallback \
+              --log-format raw
+          fi
+
           nix build \
             ".#ciSystems.${{ matrix.system }}" \
+            --max-jobs "$NIX_MAX_JOBS" \
             --fallback \
             -v \
             --log-format raw \
