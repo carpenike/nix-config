@@ -62,11 +62,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1784287994,
-        "narHash": "sha256-y303tC5BNdgkSbNHmFtsEvnN6jeh3neQ9xI0ZyquQTY=",
+        "lastModified": 1798821097,
+        "narHash": "sha256-5tkT48O5zYgejx/iZNzYql6B0FQejE4vD6ynF7/NSms=",
         "owner": "carpenike",
         "repo": "coachiq",
-        "rev": "ba3c245e1dd120c13eb98f1fff436e0d68b51841",
+        "rev": "2848dc7e4a61386fb591993be44a12fda74c3076",
         "type": "github"
       },
       "original": {
