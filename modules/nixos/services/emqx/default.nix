@@ -168,7 +168,7 @@ in
 
     image = mkOption {
       type = types.str;
-      default = "emqx/emqx:6.3.3@sha256:54778dba62a5cbcb03ca381c9bceb3d8a87cab9e3da155ed3607d994454df900";
+      default = "emqx/emqx:6.3.4@sha256:3822631a3805bff8ce84ef14ff8191c49032182efaf8b0ec254ba4128d94dcd1";
       description = "Container image (tag or digest) used for EMQX.";
     };
 
